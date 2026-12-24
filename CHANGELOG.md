@@ -2,7 +2,7 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/): patch releases are fixes only.
 
-## [0.1.0] - unreleased
+## [0.1.0] - 2026-12-24
 
 First version.
 
@@ -13,3 +13,4 @@ First version.
 - **What it was worth**, from one number that somebody can vouch for.
 - **Starts from a build-or-not or fund-or-not decision**, or from a chat.
 - A page and a PDF, in your brand, the Alpine look or the default look. It offers to go through the open questions with you.
+- **Tested on made-up launches only**, not on a real one yet. The README says what was tested and how often it was wrong.

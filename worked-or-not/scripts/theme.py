@@ -355,7 +355,7 @@ def initials(name):
     """One or two letters for a company name, the way other platforms do it when there is no logo.
 
     Two words or more: the first letter of the first two that matter. One word: one letter.
-    A short name in capitals (ECS, 3M) stays as people know it. Nothing usable, such as only an emoji: "".
+    A short name in capitals (IBM, 3M) stays as people know it. Nothing usable, such as only an emoji: "".
     """
     words = []
     for raw in re.split(r"[\s&+,\-\u2013\u2014]+", unicodedata.normalize("NFC", re.sub(r"\([^)]*\)", " ", name or ""))):

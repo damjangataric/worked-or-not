@@ -11,6 +11,7 @@ repository-code: "https://github.com/damjangataric/worked-or-not"
 url: "https://damjangataric.github.io/worked-or-not/"
 license: MIT
 version: 0.1.0
+date-released: "2026-12-24"
 abstract: "A Claude skill that checks after a launch whether it delivered what was promised. It locks the target before the data is opened, reads exports from analytics, sales or operations tools, works out how sure the result is and whether the change caused it, and suggests the next step on a shareable page."
 keywords:
   - claude
