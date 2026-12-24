@@ -9,7 +9,7 @@ First version.
 - **Three separate answers about one launch:** did it reach the target, did our change cause it, and was it worth it. Then one next step: do more, keep, fix, stop or measure first.
 - **The check is agreed and locked before anyone sees the numbers.** The page refuses targets, dates or results that changed afterwards. A correction needs a reason, and the page shows it.
 - **Reads exports as they come:** CSV, TSV and Excel, daily, weekly or monthly, with title lines, repeated rows and missing weeks. Columns about single people are dropped.
-- **Works out how sure it is:** ranges for every number, and a comparison with a group that didn't get the change, or with the same weeks last year.
+- **Works out how sure it is:** ranges for shares, averages and effects (a total is a full count and has none), and a comparison with a group that didn't get the change, or with the same weeks last year.
 - **What it was worth**, from one number that somebody can vouch for.
 - **Starts from a build-or-not or fund-or-not decision**, or from a chat.
 - A page and a PDF, in your brand, the Alpine look or the default look. It offers to go through the open questions with you.

@@ -30,7 +30,7 @@ Then it suggests one next step: **do more, keep, fix, stop** or **measure first*
 - **Locks the target before the data is opened.** You agree on the target, the dates and the comparison first. Afterwards nothing can move without a reason, and the page shows that reason.
 - **Takes the data you have.** Exports from Google Analytics, Mixpanel, a shop system, a CRM, a helpdesk or the sales sheet somebody keeps by hand. CSV or Excel. It tells you exactly which columns to ask for.
 - **Compares fairly.** With customers, regions or shops that didn't get the change, or the same weeks last year. If there is nothing fair to compare with, it says "can't tell".
-- **Shows how sure it is.** Every number comes with a likely range, in plain words.
+- **Shows how sure it is.** Shares, averages and effects come with a likely range, in plain words. A total, such as orders, is a full count and needs none.
 - **Looks for other causes** with you: season, tracking changes, another launch, prices, outages.
 - **Uses totals, not people.** Columns with names, emails, IDs or staff are dropped before anything is worked out. Only weekly totals are saved.
 - **Ends in a page you can share**, with a PDF, in your brand or the [Alpine look](https://damjangataric.github.io/worked-or-not/alpine-look.html) from the demo with your company's initials.
@@ -67,10 +67,12 @@ There was no real launch to test on yet. So **all test data is made up**: 22 kin
 | The change works, and clearly reaches the target | 83% | 87% |
 | The change works, but only half as well as promised | 1% | 20% |
 
-The last row is the price of being careful: it often says "can't tell" when a small effect is real.
+**In a chat:** two made-up launches were run as whole conversations by the author, with the first test build. Both answers about the cause were right: "likely" for a change that worked, "can't tell" for a Christmas season. The pages had mistakes that are now fixed, and the fixed version hasn't been run in a chat yet. Six more [test cases](worked-or-not/evals) have only gone through the scripts.
+
+The last row of the table is the price of being careful: it often says "can't tell" when a small effect is real.
 
 ## Honest limits
-- **Not used on a real launch yet.** Real data is messier than made-up data. This tests the maths and the scripts, not how a whole conversation goes. The [test cases](worked-or-not/evals) for that are written but haven't been run.
+- **Not used on a real launch yet.** Real data is messier than made-up data, and two conversations by one person say little about yours.
 - **It can't see what nobody tells it.** If tracking changed in only one group and nobody says so, it called the change the likely cause in 86% of the made-up launches. That's why it always asks.
 - **Often the honest answer is "can't tell".** Without a group to compare with, it never says more than "possible".
 - **Few customers, few answers.** With eleven business customers, no percentage proves anything.

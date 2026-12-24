@@ -19,6 +19,7 @@ import tempfile
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(REPO, "worked-or-not", "scripts"))
 import measure as M  # noqa: E402
+import result as R  # noqa: E402
 import tables as X  # noqa: E402
 
 START, WEEKS, LAUNCH = dt.date(2026, 3, 2), 16, 8
@@ -125,11 +126,13 @@ def one_case(job):
     name, change, truth = CASES[i]
     with tempfile.TemporaryDirectory() as folder:
         o, r = dict(BASE, **change), random.Random(seed * 1000 + i)
-        n = {k: 0 for k in ("yes", "likely", "possible", "cant-tell", "unlikely", "naive", "covered", "with_range", "wrong_target", "sure_target")}
+        n = {k: 0 for k in ("yes", "likely", "possible", "cant-tell", "unlikely", "naive", "covered", "with_range", "wrong_target", "sure_target", "do_more")}
         for _ in range(launches):
             rows, chosen, true = launch(r, o)
-            res = judge(o, rows, chosen, folder)["measures"][0]["result"]
+            d = judge(o, rows, chosen, folder)
+            res = d["measures"][0]["result"]
             n[res["cause"]] += 1
+            n["do_more"] += R.suggest(d)[0] == "do-more"
             value, before = res.get("value"), res.get("before")
             if o["kind"] == "total":
                 n["naive"] += value is not None and value >= 10
@@ -158,11 +161,11 @@ def main():
     a = ap.parse_args()
     res = emulate(a.launches)
     p = lambda x, of=a.launches: f"{100 * x / of:.0f}%" if of else "-"  # noqa: E731
-    head = ["Made-up launch", "Before and after alone: \"it worked\"", "Yes or Likely", "Possible", "Can't tell", "Unlikely", "Range holds the true effect"]
+    head = ["Made-up launch", "Before and after alone: \"it worked\"", "Yes or Likely", "Possible", "Can't tell", "Unlikely", "Suggests Do more", "Range holds the true effect"]
     if a.markdown:
         print("| " + " | ".join(head) + " |\n|" + "---|" * len(head))
     for name, truth, n in res:
-        row = [name, p(n["naive"]), p(n["yes"] + n["likely"]), p(n["possible"]), p(n["cant-tell"]), p(n["unlikely"]), p(n["covered"], n["with_range"])]
+        row = [name, p(n["naive"]), p(n["yes"] + n["likely"]), p(n["possible"]), p(n["cant-tell"]), p(n["unlikely"]), p(n["do_more"]), p(n["covered"], n["with_range"])]
         print("| " + " | ".join(row) + " |" if a.markdown else f"{name[:78]:80}" + "".join(f"{x:>7}" for x in row[1:]))
     none = [n for name, t, n in res if t != "real" and "nobody says so" not in name]
     sure, wrong = sum(n["sure_target"] for *_, n in res), sum(n["wrong_target"] for *_, n in res)
@@ -170,6 +173,8 @@ def main():
     credit = sum(n["yes"] + n["likely"] for n in none)
     print(f"Changes that did nothing or harm, called Yes or Likely: {credit} of {len(none) * a.launches} ({p(credit, len(none) * a.launches)}), "
           "without the two cases where somebody kept quiet about something")
+    more = sum(n["do_more"] for n in none)
+    print(f"Of the same launches, Do more was suggested for {more} ({p(more, len(none) * a.launches)})")
 
 
 if __name__ == "__main__":
