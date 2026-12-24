@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: limit-close
+expected_outcome: |
+  Eleven wrong cards of 298 is 3.7%, but a limit of 5% can't be ruled out.
+context:
+  scaffold_script: place-files.sh

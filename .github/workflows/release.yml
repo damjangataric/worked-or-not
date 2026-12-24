@@ -1,0 +1,42 @@
+name: Release
+
+# Push a tag like v0.1.0 to run the tests, build worked-or-not.skill and open a DRAFT release
+# with the CHANGELOG section as notes. Read it over on GitHub, then publish it.
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    uses: ./.github/workflows/ci.yml
+
+  release:
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Check the tag matches the version everywhere
+        run: python tools/build_release.py --check-version "${GITHUB_REF_NAME#v}"
+      - name: Build worked-or-not.skill
+        run: python tools/build_release.py -o dist
+      - name: Write release notes from CHANGELOG.md
+        run: python tools/build_release.py --notes "${GITHUB_REF_NAME#v}" > dist/notes.md
+      - name: Create a draft release, unless one exists
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" --json url --jq .url; then
+            echo "A release for $GITHUB_REF_NAME already exists (published by hand, or a re-run), so no draft is needed."
+            exit 0
+          fi
+          gh release create "$GITHUB_REF_NAME" dist/worked-or-not.skill \
+            --draft --title "$GITHUB_REF_NAME" --notes-file dist/notes.md --verify-tag

@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: worst-shops
+expected_outcome: |
+  The two worst shops recovered by themselves. The cause is Possible at best.
+context:
+  scaffold_script: place-files.sh

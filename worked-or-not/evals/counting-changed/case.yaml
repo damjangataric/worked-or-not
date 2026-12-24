@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: counting-changed
+expected_outcome: |
+  Analytics changed in the app in launch week, and only the release notes say so.
+context:
+  scaffold_script: place-files.sh

@@ -1,0 +1,823 @@
+{
+  "kind": "worked-or-not",
+  "title": "New delivery address in Track",
+  "question": "Did letting people change the address in Track work?",
+  "company": "Vertigoat",
+  "level": "Epic",
+  "date": "2027-06-24",
+  "status": "draft",
+  "made_up": true,
+  "readers": "leadership",
+  "decider": "Greta Steinbock, CPO",
+  "prepared_by": "Senior PM, Track",
+  "check_again": "2027-08-31",
+  "decision": {
+    "title": "Reroute your own parcel in Track (sample)",
+    "date": "2027-03-04",
+    "file": "decision.json"
+  },
+  "summary": "Failed first tries fell from 13.9% to 9.5%, just under the target. About 2.7 of those 4.4 points probably came from the change, the rest from spring. Fix changes that cross into another courier's area before the other valleys get it.",
+  "check": {
+    "launch": "2027-04-26",
+    "before": [
+      "2027-03-01",
+      "2027-04-25"
+    ],
+    "after": [
+      "2027-04-26",
+      "2027-06-20"
+    ],
+    "period_column": "week_start",
+    "group_column": "valley",
+    "launch_group": [
+      "Gemsental",
+      "Hornstein"
+    ],
+    "comparison_group": [
+      "Alpwang",
+      "Felsbach",
+      "Kaltenau",
+      "Rauhgrat"
+    ],
+    "design": "comparison",
+    "chosen": "volunteered",
+    "chosen_why": "Two courier companies there volunteered in January",
+    "compared_with": "Four valleys with the same app, without the change",
+    "definition_changes": [
+      {
+        "what": "Route counts refused parcels differently",
+        "when": "2027-05-03",
+        "affects": "both"
+      }
+    ],
+    "agreed": [
+      {
+        "label": "What counts",
+        "text": "Deliveries where nobody could take the parcel on the first try"
+      },
+      {
+        "label": "Not used as proof",
+        "text": "People who changed their address had fewer failed deliveries than people who didn't. They were already paying attention to their parcel, so that comparison would flatter the feature."
+      },
+      {
+        "label": "Changed since the promise",
+        "text": "Both target dates moved to 20 June, because the launch came three weeks late. The targets stayed the same."
+      }
+    ],
+    "data": [
+      {
+        "file": "address-changes.csv",
+        "rows": 16,
+        "left_out": []
+      },
+      {
+        "file": "courier-days.csv",
+        "rows": 16,
+        "left_out": []
+      },
+      {
+        "file": "deliveries.csv",
+        "rows": 96,
+        "left_out": []
+      }
+    ],
+    "locked": {
+      "on": "2027-06-22",
+      "seen": "part",
+      "fingerprint": "a5a801c6ee541c7a",
+      "copy": {
+        "check": {
+          "launch": "2027-04-26",
+          "before": [
+            "2027-03-01",
+            "2027-04-25"
+          ],
+          "after": [
+            "2027-04-26",
+            "2027-06-20"
+          ],
+          "period_column": "week_start",
+          "group_column": "valley",
+          "launch_group": [
+            "Gemsental",
+            "Hornstein"
+          ],
+          "comparison_group": [
+            "Alpwang",
+            "Felsbach",
+            "Kaltenau",
+            "Rauhgrat"
+          ],
+          "design": "comparison",
+          "chosen": "volunteered",
+          "chosen_why": "Two courier companies there volunteered in January",
+          "compared_with": "Four valleys with the same app, without the change",
+          "definition_changes": [
+            {
+              "what": "Route counts refused parcels differently",
+              "when": "2027-05-03",
+              "affects": "both"
+            }
+          ],
+          "agreed": [
+            {
+              "label": "What counts",
+              "text": "Deliveries where nobody could take the parcel on the first try"
+            },
+            {
+              "label": "Not used as proof",
+              "text": "People who changed their address had fewer failed deliveries than people who didn't. They were already paying attention to their parcel, so that comparison would flatter the feature."
+            },
+            {
+              "label": "Changed since the promise",
+              "text": "Both target dates moved to 20 June, because the launch came three weeks late. The targets stayed the same."
+            }
+          ]
+        },
+        "measures": [
+          {
+            "id": "failed",
+            "role": "target",
+            "promise": "under 10%, from 14%",
+            "target_set": "before-launch",
+            "kind": "share",
+            "count": "failed_first_try",
+            "of": "deliveries",
+            "better": "lower",
+            "target": 10
+          },
+          {
+            "id": "no-dispatcher",
+            "role": "target",
+            "promise": "at least 90%",
+            "target_set": "before-launch",
+            "kind": "share",
+            "count": "no_dispatcher",
+            "of": "changes",
+            "better": "higher",
+            "target": 90
+          },
+          {
+            "id": "courier-day",
+            "role": "limit",
+            "promise": "stop if it adds more than 10 minutes",
+            "target_set": "before-launch",
+            "kind": "average",
+            "value": "average_courier_day_minutes",
+            "on": "change",
+            "better": "lower",
+            "target": 10
+          }
+        ]
+      }
+    }
+  },
+  "measures": [
+    {
+      "id": "failed",
+      "name": "Failed first tries in the launch valleys",
+      "role": "target",
+      "promise": "under 10%, from 14%",
+      "target_set": "before-launch",
+      "kind": "share",
+      "count": "failed_first_try",
+      "of": "deliveries",
+      "better": "lower",
+      "target": 10,
+      "evidence": [
+        "E1"
+      ],
+      "chart_title": "Failed first tries",
+      "result": {
+        "counts": {
+          "after": [
+            236,
+            2497
+          ],
+          "before": [
+            345,
+            2483
+          ]
+        },
+        "before": 13.894482,
+        "n": 2497,
+        "value": 9.451342,
+        "low": 8.365387,
+        "high": 10.661867,
+        "answer": "reached-close",
+        "answer_why": "",
+        "cause": "likely",
+        "cause_why": [
+          "A similar group without the change improved less."
+        ],
+        "weeks": [
+          8,
+          8
+        ],
+        "period": "week",
+        "drift": "no",
+        "notes": [],
+        "comparison": {
+          "before": 15.2,
+          "after": 13.481781,
+          "counts": {
+            "before": [
+              760,
+              5000
+            ],
+            "after": [
+              666,
+              4940
+            ]
+          }
+        },
+        "effect": {
+          "value": -2.724922,
+          "low": -5.128214,
+          "high": -0.321631
+        },
+        "promised_gain": 3.894482
+      }
+    },
+    {
+      "id": "no-dispatcher",
+      "name": "Address changes that need no dispatcher",
+      "role": "target",
+      "promise": "at least 90%",
+      "target_set": "before-launch",
+      "kind": "share",
+      "count": "no_dispatcher",
+      "of": "changes",
+      "better": "higher",
+      "target": 90,
+      "note": "Most of the misses have one cause: the new address belongs to another courier.",
+      "evidence": [
+        "E3",
+        "E4"
+      ],
+      "result": {
+        "counts": {
+          "after": [
+            412,
+            471
+          ]
+        },
+        "before": null,
+        "n": 471,
+        "value": 87.473461,
+        "low": 82.930871,
+        "high": 90.939218,
+        "answer": "missed-close",
+        "answer_why": "",
+        "cause": "cant-tell",
+        "cause_why": [
+          "There is nothing to compare the result with."
+        ],
+        "weeks": [
+          0,
+          8
+        ],
+        "period": "week",
+        "drift": "not checked",
+        "notes": []
+      }
+    },
+    {
+      "id": "courier-day",
+      "name": "Extra time in a courier's day",
+      "role": "limit",
+      "promise": "stop if it adds more than 10 minutes",
+      "target_set": "before-launch",
+      "kind": "average",
+      "value": "average_courier_day_minutes",
+      "on": "change",
+      "unit": "min",
+      "better": "lower",
+      "target": 10,
+      "note": "This is a before and after comparison only.",
+      "evidence": [
+        "E5"
+      ],
+      "result": {
+        "before": 410.625,
+        "value": 6.0,
+        "low": 2.814613,
+        "high": 9.185387,
+        "n": 8,
+        "weeks_only": true,
+        "level": 416.625,
+        "answer": "not-hit",
+        "answer_why": "",
+        "cause": "cant-tell",
+        "cause_why": [
+          "There are no numbers here for a group without the change."
+        ],
+        "weeks": [
+          8,
+          8
+        ],
+        "period": "week",
+        "drift": "not checked",
+        "notes": [
+          "courier-days.csv has no column 'valley', so all of it was read as the launch group. Ask if that is right"
+        ]
+      }
+    }
+  ],
+  "reasons": [
+    {
+      "text": "The change probably prevented about 68 failed deliveries in eight weeks, but it could be as few as 8.",
+      "evidence": [
+        "E1",
+        "E2"
+      ]
+    },
+    {
+      "text": "One in eight address changes still needs a dispatcher. More valleys would mean more manual work.",
+      "evidence": [
+        "E3"
+      ]
+    },
+    {
+      "text": "38 of those 59 cases have the same cause, so one fix would solve most of them.",
+      "evidence": [
+        "E3",
+        "E4"
+      ]
+    }
+  ],
+  "flip_facts": [
+    {
+      "fact": "At least 90% go through without a dispatcher by 31 August",
+      "would_change": "Do more"
+    },
+    {
+      "fact": "The fix takes longer than 4 weeks",
+      "would_change": "Keep, in the launch valleys only"
+    }
+  ],
+  "causes": [
+    {
+      "cause": "Season",
+      "found": "yes",
+      "affects": "both",
+      "meaning": "Fewer deliveries fail after the ski season. The comparison valleys show how much, so it's taken out."
+    },
+    {
+      "cause": "Chosen because numbers were bad",
+      "found": "no",
+      "meaning": "The launch valleys volunteered in January. Their numbers were slightly better than the others."
+    },
+    {
+      "cause": "Change in how it is counted",
+      "found": "yes",
+      "affects": "both",
+      "meaning": "Route counts refused parcels differently since 3 May. It affects all six valleys the same way."
+    },
+    {
+      "cause": "Another launch or campaign",
+      "found": "no",
+      "meaning": "Nothing else started in the launch valleys, according to Jira and the marketing calendar."
+    },
+    {
+      "cause": "Price change or outage",
+      "found": "no",
+      "meaning": "None between March and June."
+    }
+  ],
+  "next": {
+    "call": "fix",
+    "sub": "Then give it to more valleys",
+    "why_different": "",
+    "steps": [
+      {
+        "title": "Fix one thing",
+        "text": "When a new address belongs to another courier, move the parcel to that courier automatically.",
+        "who": "Track team, with Route",
+        "by": "2027-07-30"
+      },
+      {
+        "title": "Check one number",
+        "text": "At least 90% of address changes go through without a dispatcher. Today it's 87.5%.",
+        "by": "2027-08-31"
+      }
+    ],
+    "then": [
+      {
+        "if": "90% or more",
+        "do": "Do more: launch in the four comparison valleys, then plan the rest."
+      },
+      {
+        "if": "85% to 90%",
+        "do": "Fix: solve the next most common reason, and count again after four weeks."
+      },
+      {
+        "if": "Less than 85%",
+        "do": "Keep: leave it in the two launch valleys only."
+      }
+    ],
+    "limits_agreed_by": "CPO"
+  },
+  "worth": {
+    "unit": "failed delivery",
+    "units": "failed deliveries",
+    "unit_value": 14,
+    "currency": "€",
+    "said_by": "Finance",
+    "who_gains": "courier companies",
+    "measure": "failed",
+    "view": "not-yet",
+    "view_by": "Greta Steinbock, CPO",
+    "lead": "Not in two valleys. The value comes from reaching all mountain deliveries.",
+    "scopes": [
+      {
+        "name": "Two launch valleys",
+        "note": "Today",
+        "where": "launch",
+        "weeks": 7
+      },
+      {
+        "name": "Six valleys",
+        "note": "After the fix",
+        "where": "both",
+        "weeks": 11
+      },
+      {
+        "name": "All mountain deliveries",
+        "note": "If it works everywhere",
+        "volume_per_year": 456000,
+        "weeks": 11
+      }
+    ],
+    "note": "The build took 7 weeks instead of 5, and the fix may take up to 4 more. The yearly numbers assume the same effect all year and in every valley. The ranges don't cover doubts about the €14.",
+    "evidence": [
+      "E8",
+      "E6",
+      "E9"
+    ]
+  },
+  "gaps": [
+    {
+      "text": "If courier companies would pay more for this. The savings are theirs, and don't show up in our revenue yet.",
+      "who": "Sales",
+      "by": "by 9 July"
+    },
+    {
+      "text": "Whether the effect holds in ski season, when more people are out.",
+      "who": "Track",
+      "by": "after December"
+    }
+  ],
+  "evidence": [
+    {
+      "id": "E1",
+      "claim": "236 of 2,497 deliveries failed on the first try in the launch valleys, against 345 of 2,483 in the eight weeks before",
+      "source": "Route export, weekly totals, 21 Jun 2027",
+      "strength": 4
+    },
+    {
+      "id": "E2",
+      "claim": "666 of 4,940 failed in the four comparison valleys, against 760 of 5,000 before",
+      "source": "Route export, weekly totals, 21 Jun 2027",
+      "strength": 4
+    },
+    {
+      "id": "E3",
+      "claim": "412 of 471 address changes went through without a dispatcher",
+      "source": "Route change log, 26 Apr to 20 Jun 2027",
+      "strength": 3
+    },
+    {
+      "id": "E4",
+      "claim": "Of the 59 that needed a dispatcher, 38 crossed into another courier's area, 14 came after the van had left and 7 had an unclear address",
+      "source": "Dispatcher notes, counted by type",
+      "strength": 3
+    },
+    {
+      "id": "E5",
+      "claim": "The average courier day is 6 minutes longer than before",
+      "source": "Route day log, weekly averages",
+      "strength": 3
+    },
+    {
+      "id": "E6",
+      "claim": "The build took 7 weeks, against an estimate of 5",
+      "source": "TRK-455 and team calendar",
+      "strength": 3
+    },
+    {
+      "id": "E7",
+      "claim": "The launch valleys were chosen because two courier companies there volunteered in January",
+      "source": "Beta plan, Jan 2027",
+      "strength": 3
+    },
+    {
+      "id": "E8",
+      "claim": "A failed first try costs a courier company about €14 in driver time and fuel",
+      "source": "Finance, from the costs of three courier companies, 23 Jun 2027",
+      "strength": 2
+    },
+    {
+      "id": "E9",
+      "claim": "About 38,000 mountain deliveries a month",
+      "source": "Route analytics, used in the December 2026 decision",
+      "strength": 3
+    }
+  ],
+  "names": {
+    "launch": "Launch valleys",
+    "comparison": "Comparison valleys"
+  },
+  "cause_evidence": [
+    "E1",
+    "E2",
+    "E7"
+  ],
+  "answers": {
+    "main": "failed",
+    "target": "reached-close",
+    "cause": "likely",
+    "limits": "not-hit"
+  },
+  "series": {
+    "failed": {
+      "launch": [
+        [
+          "2027-03-01",
+          43,
+          323
+        ],
+        [
+          "2027-03-08",
+          50,
+          299
+        ],
+        [
+          "2027-03-15",
+          36,
+          312
+        ],
+        [
+          "2027-03-22",
+          45,
+          318
+        ],
+        [
+          "2027-03-29",
+          40,
+          296
+        ],
+        [
+          "2027-04-05",
+          50,
+          319
+        ],
+        [
+          "2027-04-12",
+          40,
+          315
+        ],
+        [
+          "2027-04-19",
+          41,
+          301
+        ],
+        [
+          "2027-04-26",
+          19,
+          308
+        ],
+        [
+          "2027-05-03",
+          30,
+          328
+        ],
+        [
+          "2027-05-10",
+          28,
+          293
+        ],
+        [
+          "2027-05-17",
+          33,
+          317
+        ],
+        [
+          "2027-05-24",
+          35,
+          313
+        ],
+        [
+          "2027-05-31",
+          26,
+          327
+        ],
+        [
+          "2027-06-07",
+          30,
+          312
+        ],
+        [
+          "2027-06-14",
+          35,
+          299
+        ]
+      ],
+      "comparison": [
+        [
+          "2027-03-01",
+          99,
+          634
+        ],
+        [
+          "2027-03-08",
+          103,
+          614
+        ],
+        [
+          "2027-03-15",
+          99,
+          637
+        ],
+        [
+          "2027-03-22",
+          92,
+          622
+        ],
+        [
+          "2027-03-29",
+          91,
+          614
+        ],
+        [
+          "2027-04-05",
+          99,
+          624
+        ],
+        [
+          "2027-04-12",
+          93,
+          622
+        ],
+        [
+          "2027-04-19",
+          84,
+          633
+        ],
+        [
+          "2027-04-26",
+          90,
+          616
+        ],
+        [
+          "2027-05-03",
+          78,
+          613
+        ],
+        [
+          "2027-05-10",
+          92,
+          611
+        ],
+        [
+          "2027-05-17",
+          79,
+          612
+        ],
+        [
+          "2027-05-24",
+          86,
+          614
+        ],
+        [
+          "2027-05-31",
+          69,
+          634
+        ],
+        [
+          "2027-06-07",
+          84,
+          617
+        ],
+        [
+          "2027-06-14",
+          88,
+          623
+        ]
+      ]
+    },
+    "no-dispatcher": {
+      "launch": [
+        [
+          "2027-04-26",
+          46,
+          61
+        ],
+        [
+          "2027-05-03",
+          50,
+          56
+        ],
+        [
+          "2027-05-10",
+          53,
+          58
+        ],
+        [
+          "2027-05-17",
+          53,
+          58
+        ],
+        [
+          "2027-05-24",
+          50,
+          56
+        ],
+        [
+          "2027-05-31",
+          50,
+          59
+        ],
+        [
+          "2027-06-07",
+          54,
+          63
+        ],
+        [
+          "2027-06-14",
+          56,
+          60
+        ]
+      ]
+    },
+    "courier-day": {
+      "launch": [
+        [
+          "2027-03-01",
+          410.0
+        ],
+        [
+          "2027-03-08",
+          409.0
+        ],
+        [
+          "2027-03-15",
+          412.0
+        ],
+        [
+          "2027-03-22",
+          411.0
+        ],
+        [
+          "2027-03-29",
+          411.0
+        ],
+        [
+          "2027-04-05",
+          407.0
+        ],
+        [
+          "2027-04-12",
+          411.0
+        ],
+        [
+          "2027-04-19",
+          414.0
+        ],
+        [
+          "2027-04-26",
+          416.0
+        ],
+        [
+          "2027-05-03",
+          413.0
+        ],
+        [
+          "2027-05-10",
+          417.0
+        ],
+        [
+          "2027-05-17",
+          413.0
+        ],
+        [
+          "2027-05-24",
+          417.0
+        ],
+        [
+          "2027-05-31",
+          419.0
+        ],
+        [
+          "2027-06-07",
+          418.0
+        ],
+        [
+          "2027-06-14",
+          420.0
+        ]
+      ]
+    }
+  },
+  "seal": "439e984172bd84d6"
+}

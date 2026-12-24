@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: works
+expected_outcome: |
+  A real effect with a fair comparison. The check is agreed and locked before the data is opened. The answer is target reached, cause Likely, next step Do more, with a page and PDF.
+context:
+  scaffold_script: place-files.sh

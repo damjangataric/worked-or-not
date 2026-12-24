@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use or adapt worked-or-not, please credit it like this."
+title: "worked-or-not"
+type: software
+authors:
+  - given-names: Damjan
+    family-names: Gataric
+    alias: damjangataric
+    website: "https://github.com/damjangataric"
+repository-code: "https://github.com/damjangataric/worked-or-not"
+url: "https://damjangataric.github.io/worked-or-not/"
+license: MIT
+version: 0.1.0
+date-released: "2026-12-24"
+abstract: "A Claude skill that checks after a launch whether it delivered what was promised. It locks the target before the data is opened, reads exports from analytics, sales or operations tools, works out how sure the result is and whether the change caused it, and suggests the next step on a shareable page."
+keywords:
+  - claude
+  - claude-skill
+  - agent-skills
+  - product-management
+  - product-analytics
+  - launch-review
+  - impact-measurement

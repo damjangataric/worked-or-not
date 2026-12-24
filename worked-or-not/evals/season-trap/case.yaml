@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: season-trap
+expected_outcome: |
+  Sales went up because of Christmas. Without a group to compare with, the skill says it can't tell whether gift wrap caused it, and says what would answer it.
+context:
+  scaffold_script: place-files.sh

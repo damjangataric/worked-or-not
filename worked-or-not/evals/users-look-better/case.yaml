@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: users-look-better
+expected_outcome: |
+  People who use a feature were better customers before.
+context:
+  scaffold_script: place-files.sh
