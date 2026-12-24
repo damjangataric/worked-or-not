@@ -2,10 +2,11 @@
 
 The reader wasn't in the conversation. In 30 seconds they should know the three answers and the next step, and be able to check each one.
 
-- **`summary`:** the result against the target, how much of the change came from the launch, and the next step. If the cause is Possible or Can't tell, the summary says so. Not "the feature reduced failures by 4 points" when a season did part of it.
+- **`summary`:** two or three sentences, under 55 words: the result against the target, how much of the change came from the launch, and the next step. If the cause is Possible or Can't tell, the summary says so. Not "the feature reduced failures by 4 points" when a season did part of it.
 - **`reasons`:** two or three, strongest first, each with a number and evidence. At least one is the uncomfortable one.
-- **`next.steps`:** one or two steps, each with who and by when, then `then`: what happens if the number is reached, and if it isn't. One next step, not a list of ideas.
-- **`causes[].meaning`:** what it means for the result, in one sentence.
+- **`next.steps`:** one or two steps, each with who and by when, then `then`: what happens at which number, the middle case included. "Most of the gain is left" is no limit, "fewer than 5 in 100 cancelled" is. One next step, not a list of ideas.
+- **`causes[].meaning`:** what it means for the result, in one sentence. Say what is known. "It should lower their result" is a guess: write "could", and put the guess in `assumptions`.
+- **`gaps`:** real questions, each once. The page adds the open causes, missing dates and unagreed limits by itself.
 - **Words before statistics.** "Between 8 and 11 in 100", "could be zero", "likely". No p-values, no "significant".
 - Copy numbers from what the script printed. Round the same way everywhere.
 - The change works or doesn't. The team is never the subject: "the reroute needs a dispatcher", not "the Track team missed".

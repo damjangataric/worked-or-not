@@ -15,17 +15,18 @@ The default is what the user already told Claude, in this order:
 2. **The project's instructions,** such as "Client work for Hive: use the Hive brand".
 3. **The user's own instructions** (account settings, or `CLAUDE.md`), such as "Use the Vertigoat brand unless I name another" or "Use the Alpine look".
 
+4. **The only brand pack installed,** when nothing above names one. Use it from the first version and say so in one line. If the launch clearly belongs to another company, use the default look and ask.
+
 If 2 and 3 name different brands, the project wins. If the default isn't installed, say so in one line and offer the ones that are. Never call a brand the default because it comes first in the list, or because the launch is from that company.
 
 ## After a first rough page
-Never hold up the first page with a question about style. If 1, 2 or 3 above names an installed brand or the Alpine look, use it. Otherwise use the default look, and ask in the message that shows the page. Make it a clickable choice, on the same card as the offer to go through the open questions:
+Never hold up the first page with a question about style. If 1 to 4 above settles a brand or the Alpine look, use it. Otherwise use the default look, and ask in the message that shows the page. Make it a clickable choice, on the same card as the offer to go through the open questions:
 
 "This is the default look. Want another one?"
-- **One pack installed:** The <Brand> style · The Alpine look, with your initials · Keep the default look
 - **Several installed:** one option per brand, up to two · The Alpine look, with your initials · Keep the default look. Name the remaining brands in the question
 - **None installed:** My brand: I'll send a brand pack, or colours and a logo · The Alpine look, with your initials · Keep the default look
 
-`render.py` prints a `brand question` line with the packs it found for as long as nobody has chosen. A brand: render the same page again with `--brand`. Alpine: with `--look alpine`. The default: with `--default-look` from then on and don't ask again. No answer: go on with the result, and ask as below at Finish.
+`render.py` prints a `brand question` line with the packs it found for as long as nobody has chosen. If they also said yes to the open questions, wait: the answers and the look go into one new version. A brand: render with `--brand`. Alpine: with `--look alpine`. The default: with `--default-look` from then on and don't ask again. No answer: go on with the result, and ask as below at Finish.
 
 ## The Alpine look
 Alpine is the look of the skills' demo pages: night blue, orange and pale blue, in the Archivo font. Offer it to anyone without a brand pack, and as the second choice to those who have one. Only the look is on offer: never put Vertigoat's name or logo on a user's page.
@@ -40,7 +41,7 @@ python scripts/render.py result.json --look alpine
 | Installed | What to do |
 |---|---|
 | None | Ask **once** whether they have a pack to upload, or want the Alpine look with their initials. The other choices are a style given now and the default look |
-| One | "Use the <Brand> style?", then the Alpine look and the default look |
+| One | Nothing: use it, and say in one line that another look is possible |
 | Two or three | One option per brand, plus **Another style** (upload a pack, give colours now, the Alpine look or the default look) |
 | Four or more | The default brand and the two that fit the work best, plus **Another style**. Name the remaining brands in the question, so the user can type one |
 

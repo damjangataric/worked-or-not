@@ -18,7 +18,7 @@ One row per week and group, with counts. Give the user the exact column list so 
 | `total` | How much there is: orders, visits, revenue, tickets | `value`; `per` when the target is per month |
 
 `on: "change"` is for targets such as "10% more orders" or "no more than 10 minutes longer".
-A total also grows with the number of customers. When both exist, prefer the share (orders per visit) and keep the total as the second target.
+A total also grows with the number of customers. `unit` is what is counted ("orders"), never "%". When both exist, prefer the share (orders per visit) and keep the total as the second target.
 
 ## Where it usually is
 | Tool | Export |

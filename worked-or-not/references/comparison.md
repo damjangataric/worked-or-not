@@ -28,11 +28,13 @@ Take three or more comparison areas when you can. With one or two, a single loca
 ## Did it reach the target?
 | Answer | Means |
 |---|---|
-| Reached / Missed | The whole likely range is on one side |
-| Reached, but close / Missed, but close | The result is on one side, the range crosses the target |
+| Reached / Missed | Totals: the count is on this side. Shares and averages: the whole likely range is |
+| Reached, but close / Missed, but close | The result is on one side, the likely range crosses the target |
 | Can't tell | Fewer than 30 cases with a range across the target, over a quarter of the weeks missing, or fewer than three weeks |
 | Too early | Under three quarters of the planned weeks are in |
 | No target set | Nobody set one, or it was set after the results were known |
+
+**A total is a full count, so it has no range.** 5,066 orders a week happened, whatever the reason. Whether the target was reached is then a fact, and all the doubt belongs to the next question: did our change cause it? Only weeks that are missing from the export leave room, and the page says how much. A share or an average does get a range, because a few customers more or less would have moved it.
 
 Stop limits: **Limit hit**, **Limit not hit**, or **Can't rule it out**. The last one matters: 11 wrong parcels in 298 is 3.7%, but the real rate could be 6%. With a limit of 5% that isn't a pass.
 

@@ -30,7 +30,7 @@ decision file or chat ──► result.json (the check) ──► lock ──►
 **Agree on the check before anyone sees the numbers, you included.** Whoever sees the data first picks the target, dates and group that look best, without meaning to.
 - Before the lock, open exports only with `measure.py look`. It shows columns, dates and groups, and no results. Don't `cat`, open or summarise the file any other way.
 - If you or the user already know results, that is fine. Say so in the lock (`--seen part` or `all`), and the page says it too.
-- After the lock, never change a target, date, group or column to get a better answer. A real mistake may be corrected: lock again with `--reason`, and the page shows what changed and why.
+- After the lock, never change a target, date, group or column to get a better answer. A real mistake may be corrected: lock again with `--reason`, and the page shows what changed and why. Names, units and notes are only labels: correct them without a new lock.
 - Never work out or edit a result yourself. Every number on the page comes from the script; it refuses a page with hand-edited numbers.
 
 ## How to run it
@@ -49,7 +49,7 @@ Ask: "What launched, when, and what did you expect from it? If you have the deci
 Read `references/comparison.md`. Three things decide how much the answer is worth. Ask them in this order:
 1. **Who got the change, and who didn't?** A similar group without it (other regions, shops, plans, a slower rollout) is worth more than any amount of data. Nobody was left out: use the same weeks last year, or accept "can't tell".
 2. **How was that group picked?** By chance, they volunteered, it was easy, or because their numbers were bad. The last one flatters every launch.
-3. **Did the way it is counted change** around the launch? New tracking or a new definition looks exactly like a result. Save `[]` for no, `"unknown"` when nobody knows.
+3. **Did the way it is counted change** around the launch? New tracking or a new definition looks exactly like a result. Save `[]` for no, `"unknown"` when nobody knows. A new step or rule in the product, such as an ID check in the checkout, is **not** counting: it is another launch and goes in `causes`.
 
 Then ask for the export, with the exact columns: "One row per week and area, from 8 weeks before the launch until today, with these columns: week, area, deliveries, failed first tries. Totals only, no names." How to get it from common tools: `references/data.md`.
 
@@ -68,7 +68,7 @@ python scripts/measure.py run result.json export.csv [more files]
 - "Can't tell" is a real answer. Say what would answer it. Never soften it into "looks promising".
 
 ### 4. Look for other causes
-Go through all five with the user, in one message, and save them in `causes`: **season**, **how the group was picked**, **a change in how it is counted**, **another launch or campaign**, **a price change or outage**. Check connected tools first (release notes, campaign calendar, incident list), read only. A cause that touched only one of the groups weakens the answer: save it and run step 3 again.
+Go through all five with the user, in one message, and save them in `causes`: **season**, **how the group was picked**, **a change in how it is counted**, **another launch or campaign**, **a price change or outage**. Check connected tools first (release notes, campaign calendar, incident list), read only. A cause that touched only one of the groups, or one group harder, weakens the answer: save it with that group in `affects` and run step 3 again. What a cause did to the number is a guess until somebody measured it: write "could", not "should".
 
 ### 5. What it was worth
 Ask for **one number**: "What is one failed delivery worth, roughly, and who can say so?" Save `unit_value`, `said_by` and `who_gains`. The script does the rest and shows a range beside the weeks of work. Nobody knows: leave it out, and the page says "Not known". Never estimate it for them, and never add up value the change may not have caused.
@@ -84,6 +84,8 @@ Ask for **one number**: "What is one failed delivery worth, roughly, and who can
 
 Start from the script's suggestion. Another step is fine with a reason in `next.why_different`, which the page shows. "Do more" is refused unless the cause is Yes or Likely.
 
+**The next decision gets numbers and dates.** Limits in `next.then` are numbers that cover the middle case too ("under 5 in 100", "5 to 14", "over 14"). `run` prints when the whole gain would be gone: start from that. Each step gets a date, and `check_again` too. You may propose them, and the page calls the limits a proposal until somebody agrees (`limits_agreed_by`).
+
 Write the texts (`references/document.md`), then:
 ```
 python scripts/render.py result.json                                # page, PDF and saved state
@@ -94,10 +96,9 @@ python scripts/render.py result.json --default-look                 # the user w
 **Never stop at the page.** The message that shows the first page has, in this order:
 1. The page **and its PDF**, with the three answers and the next step in two or three sentences.
 2. The weakest point of the result, in one sentence.
-3. "Go through what's still open?" with the number of questions: **Yes, one at a time**, **Ask me later** or **No** (`references/asking.md`). Do this by yourself, every time.
-4. "Want another look?" (their brand, or Alpine with their initials), if the page is in the default look.
+3. **One clickable card with two questions:** "Go through what's still open?" with the number of questions (**Yes, one at a time**, **Ask me later**, **No**; `references/asking.md`), and "Want another look?" if the page is in the default look (`references/brands.md`). Do this by yourself, every time.
 
-Questions 3 and 4 go on one clickable card. `render.py` prints an `open questions note` and a `brand question` with what belongs there.
+Content comes first, so never ask about the look before this card, and ask only once. If they say yes to the questions, **don't render the new look yet**: the answers and the look go into one new version. `render.py` prints an `open questions note` and a `brand question` with what belongs there.
 
 ### 7. Finish
 1. If the user said "Ask me later" to the open questions, offer them once more.
@@ -108,7 +109,7 @@ Questions 3 and 4 go on one clickable card. `render.py` prints an `open question
 ## Rendering notes
 - Files are named `<title>-result-v1.html`, `.pdf` and `.json`. The number goes up only when something changed. Give the user the files under these names, the PDF with every version: an artifact or preview can't print or save a PDF. Keep working in `result.json`.
 - The script refuses to render while there are problems and lists them. Fix them and run it again; never hand-write the page. If you publish it as an artifact, publish the file as it is.
-- Style: `references/brands.md`. If a brand is already settled, use it. Otherwise the first page is in the default look, and you ask when you show it.
+- Style: `references/brands.md`. If a brand is settled, or exactly one brand pack is installed, use it from the first version. Otherwise the first page is in the default look, and you ask when you show it.
 - A `number note` means a text has a number that no result or evidence item has. Correct it.
 - Pass on `theme note` and `sharing note` lines in plain words. No browser for the PDF: say so. The user can open the HTML file in a browser and press Save as PDF there.
 
