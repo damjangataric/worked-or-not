@@ -1,0 +1,23 @@
+{
+  "name": "worked-or-not",
+  "version": "0.1.0",
+  "description": "Find out after a launch whether it delivered what was promised, whether your change caused it, and what to do next, from your own data and on one shareable page.",
+  "author": {
+    "name": "Damjan Gataric",
+    "url": "https://github.com/damjangataric"
+  },
+  "homepage": "https://damjangataric.github.io/worked-or-not/",
+  "repository": "https://github.com/damjangataric/worked-or-not",
+  "license": "MIT",
+  "keywords": [
+    "product-management",
+    "product-analytics",
+    "launch-review",
+    "impact",
+    "outcomes",
+    "cpo"
+  ],
+  "skills": [
+    "./worked-or-not"
+  ]
+}

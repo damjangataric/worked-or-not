@@ -1,0 +1,22 @@
+{
+  "name": "worked-or-not",
+  "owner": {
+    "name": "Damjan Gataric",
+    "url": "https://github.com/damjangataric"
+  },
+  "description": "worked-or-not: did the launch deliver what was promised?",
+  "plugins": [
+    {
+      "name": "worked-or-not",
+      "source": "./",
+      "version": "0.1.0",
+      "description": "Find out after a launch whether it delivered what was promised, whether your change caused it, and what to do next, from your own data and on one shareable page.",
+      "category": "productivity",
+      "keywords": [
+        "product-management",
+        "product-analytics",
+        "launch-review"
+      ]
+    }
+  ]
+}
