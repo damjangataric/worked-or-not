@@ -162,5 +162,31 @@ class Files(unittest.TestCase):
             self.assertEqual(os.listdir(tmp), ["result.json"])
 
 
+class PdfLayout(unittest.TestCase):
+    """Page 1 carries the whole summary, and no box is cut across two pages."""
+
+    def setUp(self):
+        with open(os.path.join(REPO, "worked-or-not", "assets", "page.css"), encoding="utf-8") as fh:
+            self.css = fh.read().split("@media print {\n  @page")[1]
+
+    def test_summary_cards_print_side_by_side_and_whole(self):
+        self.assertRegex(self.css, r"\.page > \.grid2 { display: grid; [^}]*break-inside: avoid; }")
+
+    def test_very_long_cards_print_one_under_the_other(self):
+        self.assertEqual(V.grid_class("<li>short</li>", "<li>short</li>"), "grid2")
+        self.assertEqual(V.grid_class("<li>short</li>", "<li>" + "long text " * 200 + "</li>"), "grid2 stack")
+        self.assertEqual(V.grid_class('<li title="' + "x" * 2000 + '">short</li>'), "grid2")
+        self.assertRegex(self.css, r"\.grid2\.stack > \.card { break-inside: avoid;")
+
+    def test_tables_can_break_and_titles_stay_with_what_follows(self):
+        self.assertIn(".tablewrap { overflow: visible; }", self.css)
+        self.assertRegex(self.css, r"\.part-h, summary, h2, h3[^{]*{ break-after: avoid; }")
+        self.assertIn("#gaps { break-before: avoid; break-inside: avoid; }", self.css)
+
+    def test_each_legend_name_stays_with_its_sign(self):
+        with open(os.path.join(REPO, "worked-or-not", "assets", "result.css"), encoding="utf-8") as fh:
+            self.assertRegex(fh.read(), r"\.lg > span {[^}]*inline-flex")
+
+
 if __name__ == "__main__":
     unittest.main()

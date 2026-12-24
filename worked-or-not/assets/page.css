@@ -44,13 +44,17 @@ a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-r
 
 /* document line: what this is, in columns parted by hairlines */
 .top { margin-bottom: var(--space-lg); }
-.brandline { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); margin-bottom: var(--space-lg); }
+.brandline { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-md); margin-bottom: var(--space-lg); }
 .pdf-btn { margin-left: auto; font: 600 var(--text-sm)/1 var(--font-body); color: var(--primary); background: transparent; border: 1px solid var(--border); border-radius: 999px; padding: var(--space-xs) var(--space-md); cursor: pointer; transition: background-color .15s ease, border-color .15s ease; }
+/* an example says so on page 1, next to the logo */
+.madeup { margin: 0 0 0 auto; padding: 3px 10px; border: 1px solid var(--text); border-radius: 999px; font-size: var(--text-sm); font-weight: 600; line-height: 1.35; }
+.madeup + .pdf-btn { margin-left: 0; }
+@media screen and (max-width: 560px) { .madeup { order: 1; margin-left: 0; } .madeup + .pdf-btn { margin-left: auto; } }
 .pdf-btn:hover { background: var(--surface); border-color: var(--primary); }
 .pdf-btn:active { opacity: .8; }
 /* inside a preview the button could not do anything, so it is left out; the PDF comes as its own file */
 .framed .pdf-btn { display: none; }
-.framed .brandline:not(:has(.logo, .co)) { display: none; }
+.framed .brandline:not(:has(.logo, .co, .madeup)) { display: none; }
 .pdf-btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; transition: none; }
 .logo { display: block; height: 28px; width: auto; max-width: 180px; }
 /* no logo: the company's initials in a rounded square (a circle would mean a person), next to its name */
@@ -104,7 +108,8 @@ a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-r
 .flip ul { margin: 0; padding: 0; list-style: none; }
 .flip li { margin-bottom: var(--space-md); padding-bottom: var(--space-md); border-bottom: 1px solid var(--border); }
 .flip li:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: 0; }
-.flip strong { font-weight: 600; display: block; }
+.flip strong { font-weight: 600; display: block; margin-bottom: 6px; }
+.flip .how { margin-top: 4px; }
 .flip-to, .how { display: block; font-size: var(--text-sm); color: var(--muted); }
 
 section { margin-top: var(--space-xl); padding-top: var(--space-lg); border-top: 1px solid var(--border); }
@@ -194,7 +199,8 @@ section h3 { margin-top: var(--space-lg); }
 section .grid2 { margin-top: var(--space-lg); gap: var(--space-xl); }
 /* Inside sections, blocks sit on the page without boxes: one boxed level (the top summary) is enough. */
 section .card { border: 0; border-radius: 0; padding: 0; background: none; }
-section .card.accent { border-top: 2px solid var(--accent); padding-top: var(--space-sm); }
+/* titles side by side start at the same height; the section title above gives the space */
+section .grid2 > .card > h3 { margin-top: 0; }
 
 footer { margin-top: var(--space-2xl); padding-top: var(--space-md); border-top: 1px solid var(--border); font-size: var(--text-xs); color: var(--muted); display: flex; justify-content: space-between; gap: var(--space-md); }
 footer p { margin: 0; }
@@ -239,6 +245,8 @@ footer p { margin: 0; }
 .rk { --rk-r: min(var(--radius), 8px); padding-block: var(--space-2xs); border-top: 1px solid var(--border); scroll-margin-top: var(--space-lg); }
 .rk[open] { padding-block: var(--space-xs); }
 .rk:last-of-type { border-bottom: 1px solid var(--border); }
+/* the next section starts with a line of its own: no double lines */
+#risks .rk:last-of-type { border-bottom: 0; }
 .rk-row { display: grid; grid-template-columns: 9.75rem 5rem minmax(0, 1fr) 8.5rem 1rem; align-items: baseline; gap: var(--space-md);
   padding: var(--space-sm) var(--space-xs); cursor: pointer; list-style: none; border-radius: var(--rk-r); }
 .rk-row::-webkit-details-marker { display: none; }
@@ -373,7 +381,7 @@ details[open] .open-word::before { content: "Hide"; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 
 @media print {
-  @page { size: A4; margin: 14mm 14mm 16mm; }
+  @page { size: A4; margin: 12mm 14mm 13mm; }
   /* Paper is white, whatever the screen background: tinted pages print as a grey slab. Separation comes from hairlines. */
   :root { --bg: #FFFFFF; }
   html, body, .page { background: #FFFFFF; }
@@ -392,19 +400,49 @@ details[open] .open-word::before { content: "Hide"; }
   .part-appendix, .brand .part-appendix { break-before: page; background: #FFFFFF; }
   .sc, .sc-row { break-inside: avoid; }
   .scorecard { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  /* Keep small blocks whole, but let the long top cards break so page 1 is not left half empty. */
+  /* Keep small blocks whole. */
   .verdict, .warn, tr, .alts li, .flip li, .reasons li, .sp, .card.flip { break-inside: avoid; }
-  .grid2 { display: block; }
-  .grid2 > .card { margin-bottom: var(--space-md); }
+  /* Page 1 carries the whole summary: its two cards print side by side and a little tighter, and no box is cut in half.
+     When long texts leave no room, both cards move to page 2 together. */
+  .page > .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-sm); break-inside: avoid; }
+  .page > .grid2 > .card { padding: 14px 22px; font-size: 10pt; }
+  .page > .grid2 .reasons li { padding-left: 24px; margin-bottom: 12px; line-height: 1.35; }
+  .page > .grid2 .reasons li::before { font-size: 15px; line-height: 1.35; }
+  .page > .grid2 .flip li { margin-bottom: 12px; padding-bottom: 12px; line-height: 1.35; }
+  .page > .grid2 li:last-child { margin-bottom: 0; }
+  .page > .grid2 .flip li:last-child { padding-bottom: 0; }
+  .page > .grid2 > .card:only-child { grid-column: 1 / -1; }
+  /* very long texts: one card under the other, so neither has to be cut */
+  .page > .grid2.stack { display: block; break-inside: auto; }
+  .page > .grid2.stack > .card { break-inside: avoid; margin-bottom: var(--space-sm); }
+  #gaps { break-before: avoid; break-inside: avoid; }
+  /* a scrolling box prints as one block that can't break, so a long table jumped to the next page whole */
+  .tablewrap { overflow: visible; }
+  .top, .docline, .brandline { margin-bottom: 11px; }
+  .brand h1 { padding-bottom: 10px; }
+  .verdict, .scorecard, .warn { margin-bottom: 10px; }
+  .v-badge { padding: var(--space-md); }
+  .v-body { padding: 11px var(--space-md); }
+  .v-summary { margin-bottom: 10px; font-size: var(--text-base); line-height: 1.4; }
+  .people { gap: var(--space-xs) var(--space-md); }
+  .sc { padding: var(--space-xs) var(--space-sm); }
+  section .grid2 { display: block; }
   section .grid2 > .card { margin-bottom: var(--space-lg); }
+  /* short lists side by side at the end of the page */
+  #next .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-sm) var(--space-lg); margin-top: var(--space-sm); }
+  #next .grid2 > .card { margin-bottom: 0; break-inside: avoid; }
+  .plain li { margin-bottom: 4px; line-height: 1.35; break-inside: avoid; }
   /* headings, their notes and column titles stay with what follows; a value stays with its label */
-  h2, h3, .kicker, thead { break-after: avoid; }
-  .kicker, .facts > div, .part-appendix ul { break-inside: avoid; }
+  .part-h, summary, h2, h3, .kicker, thead { break-after: avoid; }
+  .kicker, .facts > div, .part-appendix li { break-inside: avoid; }
   .cite { break-before: avoid; }
   /* the footer never starts a page alone */
   footer { break-before: avoid; break-inside: avoid; margin-top: var(--space-md); }
   .evidence td { padding-block: 6px; }
   section { margin-top: var(--space-lg); padding-top: var(--space-sm); }
+  #premortem, #next, #gaps { margin-top: 14px; padding-top: var(--space-xs); }
+  .metrics td { padding-block: 7px; line-height: 1.4; }
+  .alts li { padding: var(--space-sm); }
   a { color: inherit; text-decoration: none; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }

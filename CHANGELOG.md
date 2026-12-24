@@ -2,6 +2,15 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/): patch releases are fixes only.
 
+## [0.3.0] - 2026-12-24
+
+### Changed
+- **It uses the writing skill you have.** If you have a skill that edits text so it doesn't sound machine-written, the page's texts go through it first, whatever it is called. It is found by what it does, so a skill with a similar name that restyles screens is left out. Claude says which one it used. Without one, everything works as before.
+- **"Promised and delivered" stays with its bars in the PDF.** No box is cut in half between two pages, also with long texts, and a title stays with what follows it.
+- **On phones, each name in the chart's legend stays next to its line.**
+- The "all numbers are made up" label on an example now stands next to the logo.
+- **More white space in the two boxes with the reasons and what would change the call**, at the sides and between the rows.
+
 ## [0.2.0] - 2026-12-24
 
 ### Added

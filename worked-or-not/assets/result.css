@@ -1,5 +1,4 @@
 /* what only the result page has. Look, type and spacing come from page.css, which is shared with build-or-not */
-.madeup { display: inline-block; margin: 0 0 var(--space-sm); padding: 3px 10px; border: 1px solid var(--text); border-radius: 999px; font-size: var(--text-sm); font-weight: 600; }
 .grid2.one { grid-template-columns: 1fr; }
 .sub { display: block; font-size: var(--text-sm); font-weight: 400; color: var(--muted); }
 
@@ -56,8 +55,9 @@
 /* the comparison */
 figure { margin: var(--space-lg) 0; break-inside: avoid; }
 figcaption { font-weight: 600; display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-xs) var(--space-lg); }
-.lg { font-weight: 400; font-size: var(--text-sm); color: var(--muted); display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-.lg .key:not(:first-child) { margin-left: var(--space-sm); }
+.lg { font-weight: 400; font-size: var(--text-sm); color: var(--muted); display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-2xs) 18px; }
+/* a line never parts from its name */
+.lg > span { display: inline-flex; align-items: center; gap: 6px; }
 .key { display: inline-block; width: 14px; height: 4px; border-radius: 2px; vertical-align: middle; margin-right: 6px; }
 .lg .key { margin-right: 0; }
 .key.a { background: var(--accent); }
@@ -148,9 +148,9 @@ figcaption { font-weight: 600; display: flex; flex-wrap: wrap; justify-content: 
   .warn b { display: inline; margin-right: 6px; }
   .warn p { display: inline; margin: 0; }
   .causes tr:nth-last-child(2) { break-after: avoid; }
-  .grid2, section .grid2 { display: grid; grid-template-columns: 1fr 1fr; }
-  .grid2.one { grid-template-columns: 1fr; }
-  .grid2 > .card { margin-bottom: 0; }
+  .page > .grid2.one { grid-template-columns: 1fr; }
+  /* the title and its legend stay with the first bar */
+  .tk-key { break-after: avoid; }
   .card { padding: var(--space-md); }
   .reasons li { padding-left: 28px; }
   .people { gap: var(--space-xs) var(--space-md); }

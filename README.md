@@ -87,6 +87,8 @@ The last row of the table is the price of being careful: it often says "can't te
 | [fund-or-not](https://github.com/damjangataric/fund-or-not) | What a product had to show comes in. The result is evidence for the next split |
 | [brand-system](https://github.com/damjangataric/brand-system) | Your colours, fonts and logo on the page |
 
+**Optional: a writing skill.** If you have a skill that edits text so it doesn't sound machine-written, the page's texts go through it first, whatever it is called. One example is [unslop](https://github.com/jlwin/unslop_ai) by Jean-Luc Winkler (MIT, English and German).
+
 ## Credits
 Ranges for shares use Wilson's method, checked against the examples in Newcombe (1998). The comparison is a standard difference-in-differences. Evidence strength after Itamar Gilad's confidence meter.
 

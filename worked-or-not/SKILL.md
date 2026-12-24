@@ -4,7 +4,7 @@ description: Finds out after a launch whether a feature, epic or product deliver
 license: MIT
 metadata:
   author: Damjan Gataric
-  version: "0.2.0"
+  version: "0.3.0"
   repository: https://github.com/damjangataric/worked-or-not
 ---
 
@@ -86,9 +86,9 @@ Start from the script's suggestion. Another step is fine with a reason in `next.
 
 **The next decision gets numbers and dates.** Limits in `next.then` are numbers that cover the middle case too ("under 5 in 100", "5 to 14", "over 14"). `run` prints when the whole gain would be gone: start from that. Each step gets a date, and `check_again` too. You may propose them, and the page calls the limits a proposal until somebody agrees (`limits_agreed_by`).
 
-Write the texts (`references/document.md`), check them, then render:
+Write the texts (`references/document.md`). Run the user's own writing skill over them, if they have one (found by what it does, not by its name). Then check and render:
 ```
-python scripts/wording.py result.json                               # stock phrases and leftovers, always, after unslop if it is installed
+python scripts/wording.py result.json                               # stock phrases and leftovers, always, after the writing skill
 python scripts/render.py result.json                                # page, PDF and saved state
 python scripts/render.py result.json --brand <pack folder or .zip>  # in a brand's style
 python scripts/render.py result.json --look alpine                  # the look of the demo pages, with the company's initials
@@ -116,7 +116,7 @@ Content comes first, so never ask about the look before this card, and ask only 
 - Pass on `theme note` and `sharing note` lines in plain words. No browser for the PDF: say so. The user can open the HTML file in a browser and press Save as PDF there.
 
 ## Rules
-- **No made-up numbers.** Something unknown goes in `gaps`, a guess in `assumptions` with whose guess it is. If the data is a test, set `made_up` to true.
+- **No made-up numbers.** Something unknown goes in `gaps`, a guess in `assumptions` with whose guess it is. If the data is a test, set `made_up` to true. Leave it out for a real one: the bundled example has it.
 - **People who use a feature always look better** than people who don't. Never use that as proof.
 - **Don't cut the data until something looks good.** Extra groups looked at after the lock are ideas for the next check, and are called that.
 - **Assess before you agree.** If the user wants "call it a success", say what the numbers show. They may choose another next step; the answers stay.

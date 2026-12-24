@@ -283,7 +283,7 @@ def cause_section(d, m, idx):
     if wide:
         total = m["kind"] == "total" and comp
         cap = f'{e(m.get("chart_title") or m["name"])} per {r["period"]}' + (" (average before launch = 100)" if total else "")
-        key = f'<i class="key a"></i>{e(ours)}' + (f'<i class="key b"></i>{e(theirs)}' if comp else "") + '<i class="key d"></i>Average for the period'
+        key = f'<span><i class="key a"></i>{e(ours)}</span>' + (f'<span><i class="key b"></i>{e(theirs)}</span>' if comp else "") + '<span><i class="key d"></i>Average for the period</span>'
         body += f'<figure><figcaption>{cap}<span class="lg">{key}</span></figcaption>{wide}{chart(d, m, 360, 250, True)}</figure>'
     body += "</div>"
     if comp:
@@ -515,6 +515,12 @@ if (window.self !== window.top) document.documentElement.classList.add("framed")
 </script>"""
 
 
+def grid_class(*cards):
+    """Side by side in the PDF, unless a card is so long that it would not fit on one page."""
+    longest = max((len(re.sub(r"<[^>]+>", "", c)) for c in cards), default=0)
+    return "grid2 stack" if longest > 1500 else "grid2"
+
+
 def render(d, theme, version=None, verdict_colours=None):
     """verdict_colours: "semantic" keeps green, amber and red for the call and the evidence on a branded page."""
     idx, m, v = R.evidence_index(d), R.main_measure(d), R.worth(d)
@@ -537,9 +543,8 @@ def render(d, theme, version=None, verdict_colours=None):
     warns = "".join(f'<div class="warn" role="note"><b>{"First version" if w.startswith("This is a first version") else "Keep in mind"}</b><p>{e(w)}</p></div>' for w in R.auto_warnings(d))
     top = f"""
 <header class="top">
-  <div class="brandline">{T.brand_mark(theme)}<button type="button" class="pdf-btn" onclick="window.print()" title="Opens the print dialog: choose Save as PDF">Save as PDF</button></div>
+  <div class="brandline">{T.brand_mark(theme)}{'<p class="madeup">Example page: all numbers are made up</p>' if d.get("made_up") else ""}<button type="button" class="pdf-btn" onclick="window.print()" title="Opens the print dialog: choose Save as PDF">Save as PDF</button></div>
   <dl class="docline">{docline}</dl>
-  {'<p class="madeup">Example page: all numbers are made up</p>' if d.get("made_up") else ""}
   <h1>{e(d["question"])}</h1>
 </header>
 <div class="verdict {LOOK[n["call"]]}{' in-brand' if theme.get('brand') else ''}">
@@ -548,7 +553,7 @@ def render(d, theme, version=None, verdict_colours=None):
 </div>
 {tiles(d, m, v)}
 {warns}
-{f'<div class="grid2{"" if reasons and flips else " one"}">{cards}</div>' if cards else ""}"""
+{f'<div class="{grid_class(reasons, flips)}{"" if reasons and flips else " one"}">{cards}</div>' if cards else ""}"""
     appendix = "".join((lock_section(d), evidence_section(d), weekly_section(d, m)))
     body = "".join((top, tracks(d, idx), cause_section(d, m, idx), next_section(d), worth_section(d, v, idx), gaps_section(d),
                     f'<div class="part part-appendix"><p class="part-h">Appendix</p>{appendix}</div>'))
