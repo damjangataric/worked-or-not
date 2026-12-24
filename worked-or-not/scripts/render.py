@@ -31,7 +31,9 @@ LOOK = {"do-more": "v-build", "keep": "v-build-smaller", "fix": "v-build-smaller
 SUB = {"do-more": "Give it to more people", "keep": "As it is, no extra work", "fix": "One thing, then check again",
        "stop": "Switch it off, and say why", "measure-first": "Collect what is missing, then decide"}
 CLEAR = ("reached", "not-hit")
+AGREED = {"nothing": "What we agreed before opening the data", "part": "How we checked", "all": "How we checked"}
 SEEN = {"nothing": "Nobody had seen the results.", "part": "The team already knew some of the results.", "all": "The team already knew the results."}
+FOOT = {"nothing": "before anyone had seen the results", "part": "when the team knew some of the results", "all": "when the team already knew the results"}
 CHOSEN = {"random": "By chance", "volunteered": "They volunteered", "convenience": "They were easy to start with",
           "bad-numbers": "Their numbers were bad", "unknown": "Nobody knows"}
 WHEN = {"before-launch": "Before the launch", "before-data": "After the launch, before the data was opened", "after-results": "After the results were known"}
@@ -41,7 +43,8 @@ MINUS = "\u2212"
 def names(d):
     n = d.get("names") or {}
     alone = d["check"]["design"] == "before-after" and not d["check"].get("launch_group")
-    return n.get("launch") or ("Everyone" if alone else "Launch group"), n.get("comparison") or ("Same weeks last year" if d["check"]["design"] == "last-year" else "Comparison group")
+    m = R.main_measure(d)
+    return n.get("launch") or ((m.get("chart_title") or m["name"]) if alone else "Launch group"), n.get("comparison") or ("Same weeks last year" if d["check"]["design"] == "last-year" else "Comparison group")
 
 
 def lower(s):
@@ -101,7 +104,7 @@ def bar(m):
         out += f'<i class="tk-good" style="left:{left:.1f}%;width:{width:.1f}%"></i><i class="tk-t" style="left:{x(t):.1f}%"></i>'
     if lo is not None:
         out += f'<i class="tk-rng" style="left:{x(lo):.1f}%;width:{x(hi) - x(lo):.1f}%"></i>'
-    if before is not None and not on_change:
+    if before is not None:
         out += f'<i class="tk-was" style="left:{x(before):.1f}%"></i>'
     out += f'<i class="tk-dot" style="left:{x(v):.1f}%"></i>'
     axis = "".join(f'<span style="left:{x(q):.1f}%">{e(signed(axis_label(m, q)))}</span>' for q in marks)
@@ -109,10 +112,23 @@ def bar(m):
     return f'<div class="tk" role="img" aria-label="{e(label)}"><div class="tk-bar">{out}</div><div class="tk-ax">{axis}</div></div>'
 
 
+def bare(m):
+    """The measure without a unit that is a word: an axis or a table says "4,086", not "4,086 orders"."""
+    return dict(m, on="level", unit="" if len(m.get("unit") or "") > 3 else m.get("unit"))
+
+
 def axis_label(m, x):
+    if m.get("on", "level") == "level":
+        m = bare(m)
     if m["kind"] == "share" and m.get("on", "level") == "change":
         return R.num(x, 0 if x == int(x) else 1)
     return R.show(dict(m, decimals=0 if x == int(x) else max(1, R.decimals(m))), x)
+
+
+def from_to(m):
+    """"From 4,086 to 5,066 a week." for a total."""
+    r, lv = m["result"], lambda x: R.show(m, x, change=False)
+    return f"From {R.show(bare(m), r['before'])} to {lv(launch_level(m))} a {m.get('per') or r['period']}."
 
 
 def promise_text(m):
@@ -135,15 +151,22 @@ def tracks(d, idx):
         bits = []
         if r.get("low") is not None:
             was = f"Before: {R.show(m, r['before'], change=False)}. " if r.get("before") is not None and m.get("on", "level") == "level" else ""
-            bits.append(f"<b>{e(signed(was))}Likely between {e(signed(R.show(m, r['low'])))} and {e(signed(R.show(m, r['high'])))}.</b>")
-        auto = r.get("answer_why") or {"reached-close": "The result is on the right side of the target, but the range goes over it.",
-                                       "missed-close": "The result misses the target, but the range still reaches it.",
-                                       "not-hit": "The whole range stays on the right side of the limit."}.get(r["answer"], "")
+            span = R.range_words(m)
+            bits.append(f"<b>{e(signed(was + span[0].upper() + span[1:]))}.</b>")
+        elif r.get("full_count") and r.get("before") is not None:
+            bits.append(f"<b>{e(from_to(m))}</b> This is a full count, so it has no range.")
+        good, bad = ("above", "below") if m["better"] == "higher" else ("below", "above")
+        part = "With the missing weeks it could end up" if "missing" in r else "Part of its likely range is"
+        auto = r.get("answer_why") or {"reached-close": f"The result is {good} the target. {part} {bad} it.",
+                                       "missed-close": f"The result is {bad} the target. {part} {good} it.",
+                                       "not-hit": f"The whole likely range is {good} the limit." if r.get("low") is not None else ""}.get(r["answer"], "")
         bits += [e(x) for x in (auto, m.get("note")) if x]
         out += (f'<div class="pd">{head}{bar(m) if r.get("value") is not None else ""}'
                 f'<p class="pd-note">{" ".join(bits)}{" " + chips(m["evidence"], idx) if m.get("evidence") else ""}</p></div>')
-    key = "".join(f'<span><i class="{c}"></i>{t}</span>' for c, t in
-                  (("k-dot", "Result"), ("k-rng", "Likely range"), ("k-was", "Before launch"), ("k-good", "Where it should be")))
+    shown = [m["result"] for m in R.dicts(d["measures"])]
+    key = "".join(f'<span><i class="{c}"></i>{t}</span>' for c, t, there in
+                  (("k-dot", "Result", True), ("k-rng", "Likely range", any(r.get("low") is not None for r in shown)),
+                   ("k-was", "Before launch", any(r.get("before") is not None for r in shown)), ("k-good", "Where it should be", True)) if there)
     return section("Promised and delivered", f'<div class="tk-key">{key}</div>{out}', "promise")
 
 
@@ -244,7 +267,7 @@ def launch_level(m):
 def cause_section(d, m, idx):
     r, (ours, theirs) = m["result"], names(d)
     g, comp, own = R.gain(m), r.get("comparison"), d.get("names")
-    body = ""
+    body = '<div class="keep">'
     if g:
         word = "better" if g[0] >= 0 else "worse"
         v, lo, hi = g if g[0] >= 0 else tuple(-x for x in (g[0], g[2], g[1]))
@@ -261,6 +284,7 @@ def cause_section(d, m, idx):
         cap = f'{e(m.get("chart_title") or m["name"])} per {r["period"]}' + (" (average before launch = 100)" if total else "")
         key = f'<i class="key a"></i>{e(ours)}' + (f'<i class="key b"></i>{e(theirs)}' if comp else "") + '<i class="key d"></i>Average for the period'
         body += f'<figure><figcaption>{cap}<span class="lg">{key}</span></figcaption>{wide}{chart(d, m, 360, 250, True)}</figure>'
+    body += "</div>"
     if comp:
         lv = lambda x: "not known" if x is None else R.show(m, x, change=False)  # noqa: E731
         weeks = lambda n: f"{n} {r['period']}{'s' if n != 1 else ''}"  # noqa: E731
@@ -291,7 +315,8 @@ def next_section(d):
               else f"By {fmt_date(s['by'])}" if s.get("by") else "") for s in n.get("steps") or []]
     if n.get("then"):
         two = "".join(f'<div><p class="st-if">{e(x["if"])}</p><p>{bold_start(x["do"])}</p></div>' for x in n["then"])
-        items.append(("Then decide", f'<div class="st-two">{two}</div>', ""))
+        ask = "" if n.get("limits_agreed_by") else '<p class="st-m">These limits are a proposal. Nobody has agreed to them yet.</p>'
+        items.append(("Then decide", f'<div class="st-two{" st-three" if len(n["then"]) > 2 else ""}">{two}</div>{ask}', ""))
     if not items and not n.get("why_different"):
         return ""
     rows = "".join(f'<li><span class="st-n">{i}</span><h3>{e(t)}</h3><div>{b}{f"<p class=st-m>{e(w)}</p>" if w else ""}</div></li>' for i, (t, b, w) in enumerate(items, 1))
@@ -377,12 +402,12 @@ def lock_section(d):
         where = {"both": "both groups", "launch": "only the launch group", "comparison": "only the comparison group"}[x["affects"]]
         rows.append(("Change in how it is counted", f"{x.get('what', 'Yes')}{', since ' + fmt_date(x['when']) if x.get('when') else ''}. It affects {where}."))
     rows += [(x["label"], x["text"]) for x in R.dicts(c.get("agreed"))]
-    rows += [(f"Changed on {fmt_date(x['on'])}", f"{x['why'].rstrip('.')}.{' This was after the results were known.' if x.get('after_results') else ''}") for x in R.dicts(c.get("changes"))]
+    rows += [(f"Changed on {fmt_date(x['on'])}", f"{x['why'].rstrip('.')}.{' This was after the results were known.' if x.get('after_results') and not x.get('words_only') else ''}") for x in R.dicts(c.get("changes"))]
     left = [h for t in R.dicts(c.get("data")) for h in t.get("left_out") or []]
     if left:
         rows.append(("Left out of the data", f"{len(left)} column{'s' if len(left) > 1 else ''} about single people or with free text"))
     body = "".join(f"<div><dt>{e(a)}</dt><dd>{e(b)}</dd></div>" for a, b in rows)
-    return section("What we agreed before opening the data", f'<dl class="list">{body}</dl>', "agreed", f"Locked on {fmt_date(k['on'])}. {SEEN[k['seen']]}")
+    return section(AGREED[k["seen"]], f'<dl class="list">{body}</dl>', "agreed", f"Locked on {fmt_date(k['on'])}. {SEEN[k['seen']]}")
 
 
 def evidence_section(d):
@@ -414,7 +439,7 @@ def weekly_section(d, m):
             return "no data"
         if row[1] is None:
             return "fewer than 10 cases"
-        return f"{R.num(row[1], 2)} of {R.num(row[2], 2)}" if m["kind"] == "share" else R.show(dict(m, on="level"), row[1])
+        return f"{R.num(row[1], 2)} of {R.num(row[2], 2)}" if m["kind"] == "share" else R.show(bare(m), row[1])
     by = {s: {r[0]: r for r in series[s]} for s in sides}
     days = sorted({x for s in sides for x in by[s]})
     launch, period = d["check"]["launch"], m["result"]["period"]
@@ -443,7 +468,10 @@ def tiles(d, m, v):
         if r["answer"] in ("too-early", "cant-tell", "no-target"):
             first += f" {r['answer_why']}"
         elif r.get("low") is not None:
-            first += f" The real figure could be {R.show(m, r['low'])} to {R.show(m, r['high'])}."
+            span = R.range_words(m)
+            first += f" {span[0].upper() + span[1:]}." if "missing" in r else f" Likely range: {R.show(m, r['low'])} to {R.show(m, r['high'])}."
+        elif r.get("full_count") and m.get("on") == "change":
+            first += f" {from_to(m)}"
     if len(count) > 1:
         good = sum(x["result"]["answer"] in ("reached", "reached-close") for x in count)
         first += f" {good} of {len(count)} targets reached."
@@ -494,8 +522,9 @@ def render(d, theme, version=None, verdict_colours=None):
            ("Date", fmt_date(d["date"])), ("Version", version), ("For", READERS[d.get("readers", "leadership")])]
     docline = "".join(f"<div{short(k)}><dt>{k}</dt><dd>{e(x)}</dd></div>" for k, x in doc if x)
     decision = (d.get("decision") or {}).get("date")
+    again = fmt_date(d["check_again"]) if d.get("check_again") else "No date yet" if n["call"] != "stop" else None
     people = [("Decider", d.get("decider")), ("Prepared by", d.get("prepared_by")), ("Decision checked", fmt_date(decision) if decision else None),
-              ("Check again", fmt_date(d["check_again"]) if d.get("check_again") else None)]
+              ("Check again", again)]
     people = "".join(f"<div><dt>{k}</dt><dd>{e(x)}</dd></div>" for k, x in people if x)
     reasons = ""
     for r in d.get("reasons") or []:
@@ -523,8 +552,9 @@ def render(d, theme, version=None, verdict_colours=None):
     body = "".join((top, tracks(d, idx), cause_section(d, m, idx), next_section(d), worth_section(d, v, idx), gaps_section(d),
                     f'<div class="part part-appendix"><p class="part-h">Appendix</p>{appendix}</div>'))
     body_class = f' class="brand{"" if verdict_colours == "semantic" else " own-marks"}"' if theme.get("brand") else ""
-    note = d.get("footnote") or (f"The targets were locked on {fmt_date(d['check']['locked']['on'])}, before the comparison was made. "
-                                 "A range shows how far a result can move by chance alone.")
+    lock, ranges = d["check"]["locked"], any(x["result"].get(k) is not None for x in d["measures"] for k in ("low", "effect") if k != "low" or "missing" not in x["result"])
+    note = d.get("footnote") or (f"The check was locked on {fmt_date(lock['on'])}, {FOOT[lock['seen']]}. "
+                                 + ("A range shows how far a result can move by chance alone." if ranges else "A number after a launch doesn't say what caused it."))
     css = ""
     for name in ("page.css", "result.css"):
         with open(os.path.join(ASSETS, name), encoding="utf-8") as fh:
@@ -571,10 +601,13 @@ def brand_offer(folder=None):
         except (OSError, ValueError, AttributeError):
             continue
         packs.append(f"{name or os.path.basename(path)} ({path})")
+    if len(packs) == 1:
+        return (f"one brand pack is installed: {packs[0]}. Render this version again with --brand and that folder before you show it, "
+                "unless the launch is from another company (references/brands.md)")
     found = f"Installed brand packs: {'; '.join(packs)}." if packs else \
         "No brand pack found next to this skill: check the skills in this session, or let the user upload one."
     return ("this page is in the default look and nobody has chosen a style. In the message that shows it, ask \"Want another look?\" "
-            f"as a clickable choice (references/brands.md). {found} "
+            f"on the same card as the open questions (references/brands.md), and put the answers and the look in one new version. {found} "
             "Offer the Alpine look with their initials too (--look alpine). If they keep the default look, render with --default-look from then on")
 
 
@@ -661,7 +694,7 @@ def main(argv=None):
     if a.look and not d.get("company"):
         print("  theme note: no company name, so the page has no initials. Ask for the name and save it as `company`")
     for x in R.notes(d):
-        print("  number note:" if "says" in x else "  note:", x)
+        print("  number note:" if "%, or points" in x else "  note:", x)
     for x in R.sharing_flags(d):
         print("  sharing note:", x)
     if d.get("status") == "rough":

@@ -37,8 +37,7 @@ class Cases(unittest.TestCase):
     def test_christmas_is_not_credited_to_gift_wrap(self):
         d = run("season-trap", "orders.csv", {"launch": "2026-11-02", "before": ["2026-09-07", "2026-11-01"], "after": ["2026-11-02", "2026-12-13"],
                 "period_column": "week", "design": "before-after"}, {"kind": "total", "value": "orders", "on": "change", "target": 10})
-        self.assertIn(d["answers"]["target"], ("reached", "reached-close"))
-        self.assertEqual(self.answers(d)[1:], ("cant-tell", "keep"))
+        self.assertEqual(self.answers(d), ("reached", "cant-tell", "keep"))   # orders are a full count: the rise is a fact, the reason isn't
 
     def test_shops_that_recover_by_themselves(self):
         check = {"launch": "2026-07-27", "before": ["2026-06-01", "2026-07-26"], "after": ["2026-07-27", "2026-09-20"], "period_column": "week_start",

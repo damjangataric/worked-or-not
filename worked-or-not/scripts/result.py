@@ -78,10 +78,30 @@ def result_line(m):
     if r.get("value") is None:
         return "No result."
     target = "" if m.get("target") is None else f", {'limit' if m['role'] == 'limit' else 'target'} {show(m, m['target'])}"
-    span = f", likely between {show(m, r['low'])} and {show(m, r['high'])}" if r.get("low") is not None else ""
+    span = f", {range_words(m)}" if r.get("low") is not None else ""
     was = f", before {show(m, r['before'], change=False)}" if r.get("before") is not None and m.get("on", "level") == "level" else ""
     per = f" a {m.get('per') or r.get('period', 'week')}" if m["kind"] == "total" and m.get("on", "level") == "level" else ""
     return f"{show(m, r['value'])}{per}{span}{target}{was}."
+
+
+def range_words(m):
+    """What the range is about: chance for shares and averages, missing weeks for totals."""
+    r = m["result"]
+    if "missing" in r:
+        n = r["missing"]
+        return f"between {show(m, r['low'])} and {show(m, r['high'])} once the {n} missing {r.get('period', 'week')}{'s are' if n != 1 else ' is'} in"
+    return f"likely between {show(m, r['low'])} and {show(m, r['high'])}"
+
+
+def gain_is_gone(m):
+    """How many in 100 of the results after the launch make up the gain. None unless the change likely caused more of something."""
+    g, r = gain(m), m.get("result") or {}
+    if not g or g[0] <= 0 or m["better"] != "higher" or m["kind"] == "average" or r.get("cause") not in ("yes", "likely"):
+        return None
+    if m["kind"] == "total":
+        return 100 * (1 - 1 / (1 + g[0] / 100))
+    after = r["value"] if m.get("on", "level") == "level" else (r.get("before") or 0) + r["value"]
+    return 100 * g[0] / after if after else None
 
 
 def gain(m):
@@ -126,6 +146,9 @@ def suggest(d):
         if c in ("yes", "likely"):
             if limits == "cant-rule-out":
                 return "measure-first", "The target is reached, but the stop limit can't be ruled out yet."
+            g, promised = gain(m), m["result"].get("promised_gain")
+            if g and promised and 0 < g[0] < 0.5 * promised:
+                return "keep", "The target is reached, but the change brought less than half of what was promised. The rest came from something else."
             if others:
                 return "fix", f"The main target is reached, but {others[0]['name']} isn't."
             if t == "reached-close":
@@ -230,6 +253,8 @@ def check(d):
         out.append(f"readers is one of {', '.join(READERS)}")
     if d.get("open_questions") not in (None, "later", "no", "done"):
         out.append("open_questions is later, no or done")
+    if d.get("check_again") and str(d["check_again"]) <= str(d.get("date") or ""):
+        out.append("check_again has to be later than the date of the page")
     c = d.get("check") or {}
     if not c.get("locked"):
         return out + ["the check was never locked: run measure.py lock, then measure.py run"]
@@ -278,6 +303,8 @@ def check(d):
     for i, s in enumerate(n.get("steps") or []):
         if not isinstance(s, dict) or not s.get("title") or not s.get("text"):
             out.append(f"next.steps[{i}] needs a title and a text")
+    if d.get("status") == "final" and n.get("then") and not n.get("limits_agreed_by"):
+        out.append("a final page needs limits somebody agreed to: ask, and save who in next.limits_agreed_by")
     for i, s in enumerate(d.get("causes") or []):
         if not isinstance(s, dict) or not s.get("cause") or s.get("found") not in ("yes", "no", "unknown") or not s.get("meaning"):
             out.append(f"causes[{i}] needs cause, found (yes, no or unknown) and meaning")
@@ -315,9 +342,9 @@ def auto_warnings(d):
     out, c, m = [], d["check"], main_measure(d)
     if d.get("status") == "rough":
         out.append("This is a first version. Don't decide on it yet.")
-    late = [x for x in dicts(c.get("changes")) if x.get("after_results")]
+    late = [x for x in dicts(c.get("changes")) if x.get("after_results") and not x.get("words_only")]
     if late:
-        out.append("The check was changed after the results were known: " + "; ".join(x["why"].rstrip(".") for x in late) + ".")
+        out.append("The check was changed after the results were known. " + " ".join(x["why"].rstrip(".") + "." for x in late))
     if c["locked"].get("seen") == "all" and m.get("target_set") != "before-launch":
         out.append("The team knew the results before the check was agreed, and the target wasn't written down before the launch.")
     if c.get("definition_changes") == "unknown":
@@ -335,6 +362,7 @@ def notes(d):
     out = []
     if causes_out_of_date(d):
         out.append("a cause that touched only one group was added after the last run: run measure.py run again")
+    out += _wording(d)
     known = _known_numbers(d)
     for where, text in _texts(d):
         for x in re.findall(r"(?<![\w.])(\d+(?:[.,]\d+)?) ?(?:%|points?\b|percent\b)", text):
@@ -348,6 +376,33 @@ def notes(d):
     comp = d["check"].get("comparison_group") or []
     if comp and comp != ["*"] and len(comp) < 3 and r["cause"] == "likely":
         out.append(f"only {len(comp)} comparison group{'s' if len(comp) > 1 else ''}: one local event there could explain the difference. Ask what else happened")
+    return out
+
+
+def _wording(d):
+    """Texts that are vague, too long, or say more than anyone knows."""
+    out, n = [], d.get("next") or {}
+    words = len(str(d.get("summary") or "").split())
+    if words > 55:
+        out.append(f"the summary has {words} words. Keep it to two or three sentences, under 55 words, so the reasons stay on the first page")
+    then = dicts(n.get("then"))
+    vague = [x["if"] for x in then if not re.search(r"\d", str(x.get("if") or ""))
+             and re.search(r"\b(small|most|much|many|clearly|little|large|few|well|good|bad|enough|strong|weak)\b", str(x.get("if") or ""), re.I)]
+    if vague:
+        out.append("next.then has a limit without a number: " + " / ".join(vague))
+    if len(then) == 2:
+        out.append("next.then has two cases. Is the middle covered? Add what happens when the number lands between them")
+    if then and not n.get("limits_agreed_by"):
+        out.append("the limits in next.then are a proposal and the page says so. Ask if they are right, and save who agreed in next.limits_agreed_by")
+    counting = next((x for x in dicts(d.get("causes")) if "counted" in str(x.get("cause")).lower()), None)
+    if counting and counting.get("found") == "yes" and not M._definition_changes(d["check"]):
+        out.append("the causes say the counting changed, and check.definition_changes doesn't. A new step or rule in the product is another launch, not a change in counting")
+    for x in dicts(d.get("causes")):
+        if re.search(r"\b(should|must have|will have)\b", str(x.get("meaning")), re.I):
+            out.append(f"the cause {x['cause']!r} says what should have happened. If nobody measured it, write \"could\", and put the guess in assumptions")
+    for where, text in _texts(d):
+        for x in re.findall(r"\d+\.0(?= ?(?:%|points?\b))", text):
+            out.append(f"{where} says {x}, and the page writes {x[:-2]}. Use the same form everywhere")
     return out
 
 
@@ -398,9 +453,18 @@ def all_gaps(d):
         else:
             out.append((str(g), ""))
     said = " ".join(g for g, _ in out).lower()
-    for c in dicts(d.get("causes")):
-        if c.get("found") == "unknown" and c["cause"].lower() not in said:
-            out.append((f"Nobody knows yet: {c['cause'][0].lower() + c['cause'][1:]}. {c['meaning']}", c.get("who") or ""))
+    maybe = [c["cause"][0].lower() + c["cause"][1:] for c in dicts(d.get("causes")) if c.get("found") == "unknown" and c["cause"].lower() not in said]
+    if maybe:
+        listed = " or ".join(filter(None, [", ".join(maybe[:-1]), maybe[-1]]))
+        out.append((f"Whether something else played a part: {listed}.", ""))
+    n = d.get("next") or {}
+    if not re.search(r"by when|check again|look again", said):
+        late = [s["title"] for s in dicts(n.get("steps")) if s.get("title") and not s.get("by")]
+        again = not d.get("check_again") and n.get("call") != "stop"
+        if late or again:
+            out.append(("By when " + " and ".join(["the next steps are done"] * bool(late) + ["we check again"] * again) + ".", ""))
+    if n.get("then") and not n.get("limits_agreed_by"):
+        out.append(("Whether the limits for the next decision are right.", d.get("decider") or ""))
     w = worth(d)
     if w["answer"] == "unknown" and not (d.get("worth") or {}).get("skipped") and "worth" not in said:
         if not (d.get("worth") or {}).get("unit_value"):

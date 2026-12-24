@@ -10,6 +10,7 @@ Three steps, in this order:
 result.json and lock again with --reason: the page then says what changed and why.
 """
 import argparse
+import copy
 import datetime as dt
 import hashlib
 import json
@@ -27,6 +28,7 @@ DESIGNS = ("random", "comparison", "last-year", "before-after", "users")
 CHOSEN = ("random", "volunteered", "convenience", "bad-numbers", "unknown")
 SEEN = ("nothing", "part", "all")
 SMALL = 30          # fewer cases than this and a share says very little
+LABELS = ("name", "unit", "decimals", "chart_title", "note", "evidence")   # how a measure is shown: free to correct at any time
 DAYS = {"week": 7, "month": 30.4375, "quarter": 91.3125, "year": 365.25}
 HIDE = 10           # weekly numbers about fewer cases than this are not saved
 TOO_MUCH_MISSING = 0.25
@@ -41,7 +43,7 @@ def day(text):
 def locked_part(d):
     """Everything that must not change after the data was opened."""
     check = {k: v for k, v in (d.get("check") or {}).items() if k not in ("locked", "changes", "data")}
-    return {"check": check, "measures": [{k: v for k, v in m.items() if k != "result"} for m in d.get("measures") or []]}
+    return {"check": check, "measures": [{k: v for k, v in m.items() if k != "result" and k not in LABELS} for m in d.get("measures") or []]}
 
 
 def _hash(x):
@@ -121,6 +123,8 @@ def problems(d):
         for key in need:
             if not m.get(key):
                 out.append(f"{at}: {key} is missing: the column it is counted from" + (' ("rows" counts the lines)' if key == "of" else ""))
+        if m.get("kind") == "total" and str(m.get("unit") or "").strip() in ("%", "percent"):
+            out.append(f"{at}: unit is what is counted, such as orders. A change in percent gets its % sign by itself")
         if m.get("better") not in ("lower", "higher"):
             out.append(f"{at}: better is lower or higher")
         if m.get("on", "level") not in ("level", "change"):
@@ -152,6 +156,13 @@ def changed_fields(old, new, path=""):
     return [] if old == new else [path]
 
 
+def only_words(what, old, new):
+    """True when a new lock corrects a description, or answers what was still unknown, and leaves the check itself as it was."""
+    words = ("check.compared_with", "check.chosen_why", "check.agreed")
+    answered = (old.get("check") or {}).get("definition_changes") == "unknown"
+    return all(x.startswith(words) or (x == "check.definition_changes" and answered) for x in what)
+
+
 def lock(d, seen, reason=None, on=None):
     """Lock the check. Locking again needs a reason, and lists what changed."""
     out = problems(d)
@@ -166,13 +177,16 @@ def lock(d, seen, reason=None, on=None):
             return "already locked, nothing changed"
         if not (reason or "").strip():
             raise ValueError("this check was locked before. Say why it changes with --reason, the page will show it")
-        what = changed_fields(old.get("copy") or {}, locked_part(d))
-        c.setdefault("changes", []).append({"on": on, "what": what, "why": reason.strip(), "after_results": bool(d.get("answers"))})
+        before, now = old.get("copy") or {}, locked_part(d)
+        what, opened = changed_fields(before, now), bool(d.get("answers") or c.get("data"))
+        c.setdefault("changes", []).append({"on": on, "what": what, "why": reason.strip(), "after_results": opened, "words_only": only_words(what, before, now)})
+        # what was known counts from the first lock: running the check doesn't make it a check made with the results in view
+        on, seen = old["on"], old["seen"] if opened else max(old["seen"], seen, key=SEEN.index)
     for m in d["measures"]:
         m.pop("result", None)
     for key in ("answers", "series", "seal"):
         d.pop(key, None)
-    c["locked"] = {"on": on, "seen": seen, "fingerprint": fingerprint(d), "copy": locked_part(d)}
+    c["locked"] = {"on": on, "seen": seen, "fingerprint": fingerprint(d), "copy": copy.deepcopy(locked_part(d))}
     return "locked"
 
 
@@ -349,6 +363,27 @@ class Weeks:
             end = month_end(x) if self.step == "month" else x + dt.timedelta(days=6)
             n += end <= b and x >= a
             x = end + dt.timedelta(days=1)
+        return n
+
+    def missing(self, span):
+        """How many whole weeks or months between two days have no usable number for the launch group."""
+        a, b = span
+        if b < a:
+            return 0
+        have, n = self.cells["launch"], 0
+        if self.step == "month":
+            x = a if a.day == 1 else month_end(a) + dt.timedelta(days=1)
+            while month_end(x) <= b:
+                n += (x.year - self.launch.year) * 12 + x.month - self.launch.month not in have
+                x = month_end(x) + dt.timedelta(days=1)
+            return n
+        first = self.launch
+        if self.step == "week":
+            first = next(x for x in (self.table.day(r, self.c["period_column"]) for r in self.table.rows) if x)
+        x = a + dt.timedelta(days=(first - a).days % 7)
+        while x + dt.timedelta(days=6) <= b:
+            n += (x - self.launch).days // 7 not in have
+            x += dt.timedelta(days=7)
         return n
 
     def _gaps(self):
@@ -539,27 +574,48 @@ def own_result(w):
     value, before = w.level("launch", True), w.level("launch", False)
     out = {"before": before, "value": value, "low": None, "high": None, "n": len(a), "weeks_only": True}
     rho = S.autocorrelation([b, a])
+    if m["kind"] == "total":
+        return _counted(w, out, b, a)
     if on_change:
         if not b:
             return None
-        total = m["kind"] == "total"
-        f = _log if total else float
-        out.update(level=value, value=100 * (value / before - 1) if total and before else value - before)
+        out.update(level=value, value=value - before)
         if min(len(a), len(b)) >= 3:
-            d, v, df = S.level_change([f(x) for x in b], [f(x) for x in a], rho)
+            d, v, df = S.level_change(b, a, rho)
             h = S.t95(df) * math.sqrt(v)
-            lo, hi = d - h, d + h
-            out.update(low=100 * (math.exp(lo) - 1) if total else lo, high=100 * (math.exp(hi) - 1) if total else hi)
+            out.update(low=d - h, high=d + h)
     elif len(a) >= 3:
         h = S.t95((len(a) - 1) * (1 - rho) / (1 + rho)) * math.sqrt(S.var(a) * (1 + rho) / (1 - rho) / len(a))
         out.update(low=value - h, high=value + h)
-    if m["kind"] == "total" and m.get("per"):   # a target per month against weekly numbers
+    if out["low"] is not None:   # the pooled number and the spread of weeks can differ a little
+        out["low"], out["high"] = min(out["low"], out["value"]), max(out["high"], out["value"])
+    return out
+
+
+def _counted(w, out, b, a):
+    """A total is a full count: it happened, whatever the reason. Only weeks that are missing from the export leave room for doubt."""
+    m, on_change = w.m, w.m.get("on", "level") == "change"
+    if on_change and (not b or not out["before"]):
+        return None
+
+    def span(xs, gone):
+        """The average if the missing weeks were as low, or as high, as the lowest and highest week we have."""
+        return [(sum(xs) + gone * x) / (len(xs) + gone) for x in (min(xs), max(xs))]
+    gone = (w.missing(w.before) if on_change else 0, w.missing(w.after))
+    out.update(full_count=not any(gone), missing=sum(gone))
+    if any(gone):
+        lo, hi = span(a, gone[1])
+        if on_change:
+            low, high = span(b, gone[0])
+            lo, hi = 100 * (lo / high - 1) if high else None, 100 * (hi / low - 1) if low else None
+        out.update(low=lo if hi is not None else None, high=hi if lo is not None else None)
+    if on_change:
+        out.update(level=out["value"], value=100 * (out["value"] / out["before"] - 1))
+    if m.get("per"):   # a target per month against weekly numbers
         out["scale"] = DAYS[m["per"]] / DAYS["month" if w.step == "month" else "week"]
         for key in ("before", "level") if on_change else ("before", "value", "low", "high"):
             if out.get(key) is not None:
                 out[key] *= out["scale"]
-    if out["low"] is not None:   # the pooled number and the spread of weeks can differ a little
-        out["low"], out["high"] = min(out["low"], out["value"]), max(out["high"], out["value"])
     return out
 
 
@@ -584,11 +640,16 @@ def target_answer(m, r, w):
     if m["better"] == "higher":
         t, v, lo, hi = -t, -v, *((-hi, -lo) if lo is not None else (None, None))
     good = v <= t
+    if r.get("full_count"):   # nothing left to doubt. Rounded, so that exactly on the target counts as reached
+        good = round(v - t, 9) <= 0
+        return (("not-hit" if good else "hit") if limit else ("reached" if good else "missed")), ""
+    if lo is None and "missing" in r:
+        return "cant-tell", "Too many weeks are missing."
     if lo is None:
         return "cant-tell", "There are too few weeks to say how sure the number is."
     crosses = lo <= t <= hi
     if limit:
-        return ("hit", "") if not good else (("cant-rule-out", "The range still reaches the limit.") if crosses else ("not-hit", ""))
+        return ("hit", "") if not good else (("cant-rule-out", "The weeks that are missing could change that." if "missing" in r else "The likely range still reaches the limit.") if crosses else ("not-hit", ""))
     if crosses and m["kind"] == "share" and r["n"] < SMALL:
         return "cant-tell", f"Only {r['n']} cases: too few to tell the target from chance."
     return (("reached-close" if good else "missed-close") if crosses else ("reached" if good else "missed")), ""
@@ -627,15 +688,15 @@ def cause_answer(d, m, r, w, eff, drifted):
            "last-year": ["The same weeks last year improved less. A year is long, so other things may differ too."]}[c["design"]]
     caps = []
     if c.get("chosen") == "bad-numbers":
-        caps.append("The launch group was picked because its numbers were bad, and bad numbers often recover by themselves.")
-    if c.get("chosen") == "unknown":
+        caps.append("The launch group was picked for its bad numbers, and those often recover by themselves.")
+    elif c.get("chosen") == "unknown":
         caps.append("Nobody knows how the launch group was picked.")
     elif c["design"] == "comparison" and started_worst(w):
-        caps.append("The launch group started with the worst numbers of all, and bad numbers often recover by themselves.")
+        caps.append("The launch group started with the worst numbers of all, and those often recover by themselves.")
     if drifted:
         caps.append("The groups already moved apart before the launch.")
     for x in d.get("causes") or []:
-        if x.get("found") == "yes" and x.get("affects") in ("launch", "comparison"):
+        if x.get("found") == "yes" and x.get("affects") in ("launch", "comparison") and not re.search(r"chosen|picked", x["cause"].lower()):
             caps.append(f"Something else also happened in only one group: {x['cause'][0].lower() + x['cause'][1:]}.")
     if caps and ORDER.index(answer) > ORDER.index("possible"):
         answer = "possible"
@@ -823,6 +884,10 @@ def facts(d):
         out.append(f"{m['name']}: {R.LABEL[r['answer']]}. {R.result_line(m)} {r['answer_why']}".rstrip())
         if r.get("effect"):
             out.append(f"  Against the comparison: {R.effect_line(m)}")
+        lost = R.gain_is_gone(m)
+        if lost and m["role"] == "target":
+            out.append(f"  For the limits of the next decision: the whole gain is gone when about {R.num(lost, 0 if lost >= 10 else 1)} in 100 of the results after the launch "
+                       f"turn out not to count (cancelled, refunded), and half of it at about {R.num(lost / 2, 0 if lost >= 20 else 1)}")
         if m["role"] == "target":
             out.append(f"  Did our change cause it? {R.CAUSE[r['cause']]}. {' '.join(r['cause_why'])}")
     call, why = R.suggest(d)

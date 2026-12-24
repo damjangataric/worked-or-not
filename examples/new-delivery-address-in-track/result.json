@@ -84,7 +84,7 @@
     "locked": {
       "on": "2027-06-22",
       "seen": "part",
-      "fingerprint": "db7cb952edcd7466",
+      "fingerprint": "a5a801c6ee541c7a",
       "copy": {
         "check": {
           "launch": "2027-04-26",
@@ -137,7 +137,6 @@
         "measures": [
           {
             "id": "failed",
-            "name": "Failed first tries in the launch valleys",
             "role": "target",
             "promise": "under 10%, from 14%",
             "target_set": "before-launch",
@@ -145,15 +144,10 @@
             "count": "failed_first_try",
             "of": "deliveries",
             "better": "lower",
-            "target": 10,
-            "evidence": [
-              "E1"
-            ],
-            "chart_title": "Failed first tries"
+            "target": 10
           },
           {
             "id": "no-dispatcher",
-            "name": "Address changes that need no dispatcher",
             "role": "target",
             "promise": "at least 90%",
             "target_set": "before-launch",
@@ -161,29 +155,18 @@
             "count": "no_dispatcher",
             "of": "changes",
             "better": "higher",
-            "target": 90,
-            "note": "Most of the misses have one cause: the new address belongs to another courier.",
-            "evidence": [
-              "E3",
-              "E4"
-            ]
+            "target": 90
           },
           {
             "id": "courier-day",
-            "name": "Extra time in a courier's day",
             "role": "limit",
             "promise": "stop if it adds more than 10 minutes",
             "target_set": "before-launch",
             "kind": "average",
             "value": "average_courier_day_minutes",
             "on": "change",
-            "unit": "min",
             "better": "lower",
-            "target": 10,
-            "note": "This is a before and after comparison only.",
-            "evidence": [
-              "E5"
-            ]
+            "target": 10
           }
         ]
       }
@@ -410,7 +393,8 @@
       {
         "title": "Fix one thing",
         "text": "When a new address belongs to another courier, move the parcel to that courier automatically.",
-        "who": "Track team, with Route"
+        "who": "Track team, with Route",
+        "by": "2027-07-30"
       },
       {
         "title": "Check one number",
@@ -424,10 +408,15 @@
         "do": "Do more: launch in the four comparison valleys, then plan the rest."
       },
       {
-        "if": "Less than 90%",
+        "if": "85% to 90%",
+        "do": "Fix: solve the next most common reason, and count again after four weeks."
+      },
+      {
+        "if": "Less than 85%",
         "do": "Keep: leave it in the two launch valleys only."
       }
-    ]
+    ],
+    "limits_agreed_by": "CPO"
   },
   "worth": {
     "unit": "failed delivery",
@@ -830,5 +819,5 @@
       ]
     }
   },
-  "seal": "5a6623236cf6c475"
+  "seal": "439e984172bd84d6"
 }

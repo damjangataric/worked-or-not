@@ -92,6 +92,42 @@ class Check(unittest.TestCase):
         d["summary"] = "Failed first tries fell by 31%."
         self.assertIn("summary says 31%", R.notes(d)[0])
 
+    def test_the_next_decision_needs_numbers_and_dates(self):
+        d = sample()
+        d["next"].update(then=[{"if": "Most of the gain is left", "do": "Do more: roll out"}, {"if": "Under 5 in 100", "do": "Fix: repair it"}], limits_agreed_by=None)
+        d["next"]["steps"][0].pop("by")
+        d["check_again"] = None
+        notes, gaps = "\n".join(R.notes(d)), "\n".join(t for t, _ in R.all_gaps(d))
+        for text in ("without a number: Most of the gain is left", "Is the middle covered?", "are a proposal"):
+            self.assertIn(text, notes)
+        self.assertIn("By when the next steps are done and we check again.", gaps)
+        self.assertIn("Whether the limits for the next decision are right.", gaps)
+        d["status"] = "final"
+        self.assertTrue(any("limits_agreed_by" in x for x in R.check(d)))
+
+    def test_guesses_and_long_summaries_are_pointed_out(self):
+        d = sample()
+        d["causes"][2]["meaning"] = "The new check should lower their result."
+        d["check"]["definition_changes"] = []
+        d["summary"] = "Up 6.0 points. " + "word " * 60
+        notes = "\n".join(R._wording(d))
+        for text in ("what should have happened", "is another launch", "Keep it to two or three sentences", "summary says 6.0"):
+            self.assertIn(text, notes)
+
+    def test_when_the_gain_is_gone(self):
+        m = {"kind": "share", "better": "higher", "result": {"value": 36.0, "cause": "likely", "effect": {"value": 4.9, "low": 3.6, "high": 6.2}}}
+        self.assertAlmostEqual(R.gain_is_gone(m), 13.6, places=1)
+        m["result"]["cause"] = "possible"
+        self.assertIsNone(R.gain_is_gone(m))
+
+    def test_a_target_mostly_reached_by_something_else(self):
+        m = {"id": "a", "name": "A", "role": "target", "better": "higher", "kind": "total",
+             "result": {"answer": "reached", "promised_gain": 10, "effect": {"value": 3, "low": 1, "high": 5}}}
+        d = {"answers": {"main": "a", "target": "reached", "cause": "likely", "limits": "none"}, "measures": [m]}
+        self.assertEqual(R.suggest(d)[0], "keep")
+        m["result"]["effect"]["value"] = 8
+        self.assertEqual(R.suggest(d)[0], "do-more")
+
     def test_a_cause_added_later_asks_for_a_new_run(self):
         d = sample()
         d["causes"][3].update(found="yes", affects="launch")

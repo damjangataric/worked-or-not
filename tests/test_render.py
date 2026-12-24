@@ -79,8 +79,34 @@ class Page(unittest.TestCase):
         d["check"]["changes"] = [{"on": "2027-06-23", "what": ["x"], "why": "Wrong column", "after_results": True}]
         d["next"].update(call="keep", why_different="The team is busy until September.")
         html = page(d)
-        self.assertIn("changed after the results were known: Wrong column", html)
+        self.assertIn("changed after the results were known. Wrong column.", html)
         self.assertIn("The numbers alone point to Fix. We chose Keep: the team is busy until September.", html)
+
+    def test_a_corrected_label_is_no_warning(self):
+        d = sample()
+        d["check"]["changes"] = [{"on": "2027-06-23", "what": ["check.definition_changes"], "why": "Confirmed", "after_results": True, "words_only": True}]
+        html = page(d)
+        self.assertNotIn("changed after the results", html)
+        self.assertNotIn("This was after the results were known", html)
+        self.assertIn("Confirmed.", html)
+
+    def test_the_title_says_what_was_known(self):
+        for seen, title in (("nothing", "What we agreed before opening the data"), ("part", "How we checked"), ("all", "How we checked")):
+            d = sample()
+            d["check"]["locked"]["seen"] = seen
+            html = page(d)
+            self.assertIn(title, html)
+            self.assertEqual("before anyone had seen the results" in html, seen == "nothing")
+
+    def test_a_full_count_shows_no_range(self):
+        d = draft(group_column=None, launch_group=None, comparison_group=None, chosen=None, design="before-after")
+        d["measures"][0] = {"id": "o", "name": "Orders", "unit": "orders", "role": "target", "target_set": "before-launch", "kind": "total", "value": "orders",
+                            "better": "higher", "target": 10, "on": "change"}
+        from test_measure import DAYS
+        html = page(small(d, "week,orders\n" + "".join(f"{x},{4000 if w < 8 else 5000}\n" for w, x in enumerate(DAYS))))
+        self.assertIn("From 4,000 to 5,000 orders a week.", html)
+        self.assertNotIn("ikely range", html.split("</style>")[1])
+        self.assertNotIn("Everyone", html)
 
     def test_axis_marks(self):
         self.assertEqual(V.ticks(6.3, 14.9), [6, 8, 10, 12, 14, 16])

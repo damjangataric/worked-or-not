@@ -63,9 +63,29 @@ class Lock(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "--reason"):
             M.lock(d, "all")
         M.lock(d, "all", "Typing mistake in the target", on="2027-06-23")
-        self.assertEqual(d["check"]["changes"], [{"on": "2027-06-23", "what": ["measures[0].target"], "why": "Typing mistake in the target", "after_results": True}])
+        self.assertEqual(d["check"]["changes"], [{"on": "2027-06-23", "what": ["measures[0].target"], "why": "Typing mistake in the target", "after_results": True, "words_only": False}])
         self.assertNotIn("answers", d)
         self.assertNotIn("result", d["measures"][0])
+
+    def test_a_label_is_free_and_a_confirmation_is_no_change(self):
+        d = draft(definition_changes="unknown")
+        run(d, export())
+        d["measures"][0].update(name="Better name", chart_title="Better title", note="A note")
+        self.assertEqual(M.lock(d, "all"), "already locked, nothing changed")
+        d["check"]["definition_changes"] = []
+        M.lock(d, "all", "The analyst confirmed that counting didn't change")
+        self.assertTrue(d["check"]["changes"][0]["words_only"])
+        # opening the data between two locks doesn't turn the first one into a check made with the results in view
+        self.assertEqual(d["check"]["locked"]["seen"], "nothing")
+        d["check"]["after"][1] = d["check"]["after"][1][:-2] + "01"
+        M.lock(d, "all", "Shorter")
+        self.assertEqual([x["words_only"] for x in d["check"]["changes"]], [True, False])
+        self.assertTrue(all(x["after_results"] for x in d["check"]["changes"]))
+
+    def test_percent_is_no_unit_for_a_total(self):
+        d = draft()
+        d["measures"][0].update(kind="total", value="bad", on="change", unit="%")
+        self.assertTrue(any("gets its % sign by itself" in x for x in M.problems(d)))
 
     def test_what_a_check_needs(self):
         for change, text in ((dict(launch=None), "launch"), (dict(comparison_group=None), "comparison_group"), (dict(chosen=None), "how the launch group was picked"),
@@ -162,6 +182,26 @@ class Answers(unittest.TestCase):
         text = "week,cases,bad\n" + "".join(f"{x},50,{k}\n" for x, k in zip(DAYS[8:], (2, 1, 3, 1, 2, 2, 1, 2)))
         run(d, text)
         self.assertEqual(d["answers"]["limits"], "cant-rule-out")
+
+    def orders(self, weekly, **change):
+        d = draft(group_column=None, launch_group=None, comparison_group=None, chosen=None, design="before-after")
+        d["measures"][0] = dict({"id": "o", "name": "Orders", "role": "target", "target_set": "before-launch", "kind": "total", "value": "orders",
+                                 "better": "higher", "target": 10, "on": "change"}, **change)
+        return run(d, "week,orders\n" + "".join(f"{x},{v}\n" for x, v in zip(DAYS, weekly) if v is not None))[0]
+
+    def test_a_full_count_is_a_fact(self):
+        rising = [100] * 8 + [100, 110, 120, 125, 130, 135, 140, 150]
+        r = self.orders(rising)
+        self.assertEqual((r["answer"], r["low"], r["full_count"], r["cause"]), ("reached", None, True, "cant-tell"))
+        self.assertEqual(self.orders(rising, target=30)["answer"], "missed")
+        self.assertEqual(self.orders(rising, role="target", target=26.25)["answer"], "reached")   # exactly on the target
+
+    def test_missing_weeks_leave_room(self):
+        r = self.orders([100] * 8 + [90, 110, 120, None, 130, 120, 110, 100])
+        self.assertEqual((r["missing"], r["answer"]), (1, "reached-close"))
+        self.assertAlmostEqual(r["low"], (780 + 90) / 8 - 100)
+        self.assertAlmostEqual(r["high"], (780 + 130) / 8 - 100)
+        self.assertEqual(self.orders([100] * 8 + [150, 150, 150, None, 150, 150, 150, 150])["answer"], "reached")
 
     def test_totals_ignore_group_size(self):
         d = draft()
