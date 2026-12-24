@@ -4,7 +4,7 @@ description: Finds out after a launch whether a feature, epic or product deliver
 license: MIT
 metadata:
   author: Damjan Gataric
-  version: "0.1.0"
+  version: "0.2.0"
   repository: https://github.com/damjangataric/worked-or-not
 ---
 
@@ -86,8 +86,9 @@ Start from the script's suggestion. Another step is fine with a reason in `next.
 
 **The next decision gets numbers and dates.** Limits in `next.then` are numbers that cover the middle case too ("under 5 in 100", "5 to 14", "over 14"). `run` prints when the whole gain would be gone: start from that. Each step gets a date, and `check_again` too. You may propose them, and the page calls the limits a proposal until somebody agrees (`limits_agreed_by`).
 
-Write the texts (`references/document.md`), then:
+Write the texts (`references/document.md`), check them, then render:
 ```
+python scripts/wording.py result.json                               # stock phrases and leftovers, always, after unslop if it is installed
 python scripts/render.py result.json                                # page, PDF and saved state
 python scripts/render.py result.json --brand <pack folder or .zip>  # in a brand's style
 python scripts/render.py result.json --look alpine                  # the look of the demo pages, with the company's initials
@@ -111,6 +112,7 @@ Content comes first, so never ask about the look before this card, and ask only 
 - The script refuses to render while there are problems and lists them. Fix them and run it again; never hand-write the page. If you publish it as an artifact, publish the file as it is.
 - Style: `references/brands.md`. If a brand is settled, or exactly one brand pack is installed, use it from the first version. Otherwise the first page is in the default look, and you ask when you show it.
 - A `number note` means a text has a number that no result or evidence item has. Correct it.
+- **Writing check.** Every render ends with `writing note` lines: either the texts are clean, or a list of places. For each place, rewrite the text and render again before you give the user a final page (`references/document.md`). Leave the user's own words and the right terms.
 - Pass on `theme note` and `sharing note` lines in plain words. No browser for the PDF: say so. The user can open the HTML file in a browser and press Save as PDF there.
 
 ## Rules
@@ -127,4 +129,4 @@ Content comes first, so never ask about the look before this card, and ask only 
 - `references/data.md`: which export to ask for, and how to get it
 - `references/fields.md`: every field in `result.json`
 - `references/document.md`, `references/asking.md`, `references/brands.md`, `references/sharing.md`, `references/connections.md`
-- `scripts/`: `start.py`, `measure.py` (look, lock, run), `result.py` (check), `render.py` (page), and the helpers `tables.py`, `stats.py`, `pagekit.py`, `theme.py`, `versioning.py`. Standard library only, Python 3.8+.
+- `scripts/`: `start.py`, `measure.py` (look, lock, run), `result.py` (check), `render.py` (page), and the helpers `tables.py`, `stats.py`, `pagekit.py`, `theme.py`, `versioning.py`, `wording.py` (writing check). Standard library only, Python 3.8+.

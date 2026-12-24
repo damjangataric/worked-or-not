@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/): patch releases are fixes only.
 
+## [0.2.0] - 2026-12-24
+
+### Added
+- **A writing check on every page.** A script looks through the page's texts for wording that reads as machine-written: stock phrases, vague praise, "not only X but Y", em dashes, leftovers of the chat and unfilled placeholders. Claude gets the place and the reason, rewrites it, and keeps your numbers, names, sources and quotes. It works without the unslop skill, which still runs first if you have it. The phrase lists are English; leftovers and placeholders are found in every language.
+
+### Changed
+- The background around the page is a step deeper, so the page and its appendix stand out from it. The PDF still prints on white.
+
 ## [0.1.0] - 2026-12-24
 
 First version.

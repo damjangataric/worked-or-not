@@ -23,6 +23,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import result as R  # noqa: E402
 import theme as T  # noqa: E402
 import versioning as V  # noqa: E402
+import wording as W  # noqa: E402
 from pagekit import chips, e, fmt_date, meter, save_pdf, section, text_or_item  # noqa: E402
 
 ASSETS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "assets")
@@ -697,6 +698,8 @@ def main(argv=None):
         print("  number note:" if "%, or points" in x else "  note:", x)
     for x in R.sharing_flags(d):
         print("  sharing note:", x)
+    for x in W.report(d):
+        print("  writing note:", x)
     if d.get("status") == "rough":
         print("  reply note: in the message that shows this page, give the page and its PDF, the three answers in one sentence each, and the suggested next step")
     if open_note(d):

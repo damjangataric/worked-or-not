@@ -9,7 +9,7 @@
     {
       "name": "worked-or-not",
       "source": "./",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "description": "Find out after a launch whether it delivered what was promised, whether your change caused it, and what to do next, from your own data and on one shareable page.",
       "category": "productivity",
       "keywords": [

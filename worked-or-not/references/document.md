@@ -14,6 +14,10 @@ The reader wasn't in the conversation. In 30 seconds they should know the three 
 - No em dashes, no "not X but Y", no praise words, one hedge per claim at most. Numbers as digits, with unit and date.
 - The user's language and product names. Set `lang` if it isn't English; the page's own labels stay English.
 - If the unslop skill is installed, run it over the texts before the final page. Keep every number, name and source.
+- **Then run the check, always:** `python scripts/wording.py result.json`, before the final render and after unslop. It lists stock phrases, em dashes, leftovers of the chat and unfilled placeholders, with the field and what to do instead. It changes nothing and doesn't judge the rest of the writing.
+  - Rewrite each place yourself, then run it again. Keep every number, name, source and quote, and the strength of the claim: "could" stays "could".
+  - The user's own words or the right term for the subject ("robust" in statistics): leave it. Don't twist a good sentence to silence the check.
+  - The phrase lists are English. In another language, follow the rules above by hand.
 
 ## Status
 - `rough`: a first version. The page says not to decide on it yet.
